@@ -3,7 +3,7 @@
  * - Zero backend / zero external JS dependencies
  * - OS-aware download CTA & GitHub Releases live hydration (graceful fallback)
  * - Modern dark-mode-toggle state management (<meta name="color-scheme"> + storage sync)
- * - Live Risk & Match Router Simulator (3 tracks x 3 company risk modes)
+ * - Live Company Intel & Match Router Simulator (3 tracks x 2 company intel modes)
  * - Accessible FAQ expand/collapse all & one-click command copy
  */
 
@@ -629,7 +629,7 @@ function initRouterSimulator() {
           <strong>${activeJob.matchScore} / 100</strong>
         </div>
         <div class="insp-metric">
-          <span>企业风险分</span>
+          <span>背调预警分</span>
           <strong>${m.riskScore} / 100</strong>
         </div>
         <div class="insp-metric">
@@ -638,7 +638,7 @@ function initRouterSimulator() {
         </div>
       </div>
       <div class="insp-block">
-        <h4>当前风控策略判定依据</h4>
+        <h4>当前企业背调与路由依据</h4>
         <ul class="insp-evidence">
           ${m.evidence.map((line) => `<li>${esc(line)}</li>`).join("")}
         </ul>
