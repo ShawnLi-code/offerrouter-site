@@ -13,8 +13,8 @@
     } catch (e) {}
     document.documentElement.classList.add("js-motion");
   </script>
-  <title>OfferRouter · 本地优先的 AI 求职选岗与企业风控桌面应用</title>
-  <meta name="description" content="OfferRouter 是一款基于 Pure Rust + Tauri 2 的开源跨平台桌面应用，提供 9 大职业赛道冷启动、3 档企业风控排雷、Ego 低频拟人防风控与 100% 本地 SQLite 隐私存储。" />
+  <title>OfferRouter · 本地优先的 AI 选岗、真实企业背调与求职协同桌面应用</title>
+  <meta name="description" content="OfferRouter 是一款基于 Pure Rust + Tauri 2 的开源跨平台桌面应用，提供 9 大职业赛道冷启动、三路真实企业背调、纯模型单次打包分析、灵活通勤测算、Ego 低频拟人防风控与 100% 本地 SQLite 隐私存储。" />
   <meta property="og:title" content="OfferRouter · 把求职从海投，变成精准路由" />
   <meta property="og:description" content="Pure Rust + Tauri 2 原生单文件桌面应用，零本地 HTTP 端口、零云端上传，支持 Windows / macOS / Linux。" />
   <meta property="og:type" content="website" />
@@ -77,7 +77,7 @@
             <span class="mask-line"><span class="mask-inner">变成精准路由。</span></span>
           </h1>
           <p class="hero-lead reveal-item">
-            OfferRouter 是面向全行业的 Pure Rust 与 Tauri 2 原生单文件桌面应用。内置 9 大职业赛道画像、3 档企业风控排雷与 Ego 低频拟人调度，所有简历与密钥仅存在你的本地 SQLite 数据库，零端口监听，零云端上传。
+            OfferRouter 是面向全行业的 Pure Rust 与 Tauri 2 原生单文件桌面应用。内置 9 大职业赛道画像、三路真实企业背调、纯模型匹配与口语打招呼、灵活通勤测算与 Ego 低频拟人调度，所有简历与密钥仅存你的本地 SQLite 数据库，零端口监听，零云端上传。
           </p>
           <div class="hero-actions reveal-item">
             <a
@@ -99,13 +99,13 @@
             </a>
           </div>
           <p class="hero-meta reveal-item" id="hero-release-meta">
-            支持 Windows x64、macOS（Apple Silicon / Intel）与 Linux · 安装包轻至 6.4 MB · MIT 开源协议
+            支持 Windows x64、macOS（Apple Silicon / Intel）与 Linux · 安装包轻至 6.2 MB · MIT 开源协议
           </p>
         </div>
 
         <dl class="hero-facts reveal-item" aria-label="关键技术规格">
           <div class="fact-item">
-            <dt class="fact-val">6.4 MB</dt>
+            <dt class="fact-val">6.2 MB</dt>
             <dd class="fact-desc">纯 Rust 原生安装程序，零 Node.js 运行时</dd>
           </div>
           <div class="fact-item">
@@ -136,7 +136,7 @@
             <img
               class="stage-img stage-img-light"
               src="assets/images/workspace-light.webp"
-              alt="OfferRouter 浅色模式桌面工作台：左侧赛道导航、中部企业风控岗位列表与右侧五维匹配分析"
+              alt="OfferRouter v1.1 浅色模式桌面工作台：午夜曜石雨燕新 Logo、巡检配置摘要胶囊、钴蓝薪资高亮列表与右侧 AI 深度匹配面板"
               width="1440"
               height="900"
               fetchpriority="high"
@@ -144,7 +144,7 @@
             <img
               class="stage-img stage-img-dark"
               src="assets/images/workspace-dark.webp"
-              alt="OfferRouter 深色模式桌面工作台：高对比暗色界面与绿黄红三区风控标注"
+              alt="OfferRouter v1.1 深色模式桌面工作台：午夜曜石暗色界面、清晰信息层级与 AI 定制打招呼面板"
               width="1440"
               height="900"
               fetchpriority="low"
@@ -214,67 +214,67 @@
 
         <div class="editorial-split reveal-item">
           <div class="editorial-text">
-            <h3>三区企业风控与防撞车保护</h3>
+            <h3>三路真实企业背调与避雷预警</h3>
             <p>
-              系统根据你选定的风控档位自动分析企业规模、融资阶段、招聘角色与 JD 隐性表述。遇到驻场外包、培训贷收费实训、参保异常或严背调信号立即标红预警，并结合联网口碑补查与集团分公司名称归一化，避免重复打扰同一家公司。
+              告别模板化的泛泛点评。抓取阶段同步提取岗位福利与作息线索，一键联网聚合「工商参保 / 主营业务与盈利融资 / 双休福利与口碑」三路公开证据，由大模型提炼为 5 维结构化企业背调卡片（无公开证据明确标未知，严禁编造），并支持集团分公司归一化防撞车。
             </p>
             <dl class="plain-specs">
               <div>
-                <dt>大众平衡模式</dt>
-                <dd>大厂、上市公司与 HRBP 中性展示，只盯外包、培训与负面舆情。</dd>
+                <dt>通用企业背调（推荐）</dt>
+                <dd>聚焦主营业务、现金流/融资、团队规模、双休福利与外包/驻场/裁员负面预警。</dd>
               </div>
               <div>
-                <dt>大厂稳健优先</dt>
-                <dd>优先突出规范融资与中大规模团队，加强小微无融资提醒。</dd>
+                <dt>大厂与稳健优先</dt>
+                <dd>突出规范融资与中大规模自研团队，同时保留爱企查、天眼查、企查查、脉脉、知乎一键直达核验。</dd>
               </div>
               <div>
-                <dt>严背调避险</dt>
-                <dd>强化识别第三方背调、查流水、央国企金融与驻场外包信号。</dd>
+                <dt>按公司 7 天本地缓存</dt>
+                <dd>同公司多岗位复用已核验背调结果，不重复消耗检索额度与模型 Token。</dd>
               </div>
             </dl>
           </div>
           <figure class="editorial-plate" data-ui>
             <img
               src="assets/images/detail-triage-list.webp"
-              alt="OfferRouter 岗位筛选列表界面：展示绿区与红区风险分、薪资高亮与智能标签"
-              width="461"
-              height="647"
+              alt="OfferRouter v1.1 结构化企业背调卡片：顶部避雷警示条、全宽主营业务、盈利融资、团队规模、双休福利与五大权威外链"
+              width="753"
+              height="775"
               loading="lazy"
             />
-            <figcaption>主列表一眼区分绿/黄/红区、理想薪资与专题筛选标签</figcaption>
+            <figcaption>结构化企业背调卡片：避雷预警置顶、五维清晰分层，五大权威查证源一键直达</figcaption>
           </figure>
         </div>
 
         <div class="editorial-split editorial-split-reverse reveal-item">
           <div class="editorial-text">
-            <h3>五维匹配分析、口语化助聊与图片简历</h3>
+            <h3>纯模型单次打包分析、口语打招呼与图片简历</h3>
             <p>
-              针对每一份岗位，Rust 引擎先用本地能力词典从核心技能、经验年限、薪资贴合、行业场景与硬性门槛五个维度打分，并给出“推荐沟通 / 匹配良好 / 匹配偏低”明确建议。不填大模型 API Key 也能完整使用规则匹配与 3 套话术模板。
+              配置模型后，单次请求即可基于固定 Rubric 量表与真实简历产出语义匹配分、一句话契合依据、无 AI 味自然开场白与针对性 HR 追问（内置事实锁防虚构）。未配置模型时彻底拒绝系统套话，可直接使用本地规则匹配与最多 3 条个人常用语。
             </p>
             <dl class="plain-specs">
               <div>
-                <dt>8+ 大模型接口预设</dt>
-                <dd>内置 DeepSeek、硅基流动、智谱、通义千问、Kimi、OpenAI 与本地 Ollama。</dd>
+                <dt>8+ 主流模型预设与实时拉取</dt>
+                <dd>支持 DeepSeek、硅基流动、智谱、通义千问、Kimi、OpenAI 与本地 Ollama，一键拉取可用模型并适配思考型模型。</dd>
               </div>
               <div>
-                <dt>PDF 一键转高清长图</dt>
-                <dd>聊天窗口支持发送文字加高清图片简历，HR 手机端点开即看，无需等待附件同意。</dd>
+                <dt>PDF 一键转高清长图 + 灵活通勤</dt>
+                <dd>支持文字加高清图片简历直发，并可按公交地铁 / 骑行 / 驾车动态测算全国城市通勤耗时。</dd>
               </div>
               <div>
-                <dt>Ego 低频拟人防风控</dt>
-                <dd>复用本机 Ego Lite 登录态，同号串行防并发，遇滑块自动移交人工并触发当日熔断。</dd>
+                <dt>定时回复同步与拟人防风控</dt>
+                <dd>复用 Ego Lite 登录态，支持自定义时段低频定时同步 HR 回复，遇滑块自动移交人工并熔断。</dd>
               </div>
             </dl>
           </div>
           <figure class="editorial-plate" data-ui>
             <img
               src="assets/images/detail-match-inspector.webp"
-              alt="OfferRouter 五维匹配检查器与专属打招呼话术面板"
-              width="754"
+              alt="OfferRouter v1.1 AI 深度匹配与口语打招呼面板：语义评分、匹配依据、真人感开场白与针对性追问"
+              width="753"
               height="775"
               loading="lazy"
             />
-            <figcaption>右侧检查器实时展示风险依据、能力命中项与 120 字内定制开场白</figcaption>
+            <figcaption>右侧工作区实时呈现 AI 深度评分、真人感开场白、个人常用语与针对性 HR 追问</figcaption>
           </figure>
         </div>
       </div>
@@ -341,12 +341,12 @@
           <figure class="dark-plate" data-ui>
             <img
               src="assets/images/detail-dark-workbench.webp"
-              alt="OfferRouter 深色模式工作台全景细节"
+              alt="OfferRouter v1.1 深色模式工作台：巡检配置抽屉展开与结构化企业背调全景"
               width="1440"
               height="900"
               loading="lazy"
             />
-            <figcaption>软件内置自动同步系统深/浅色模式，不开启任何外部端口</figcaption>
+            <figcaption>深色工作台一目了然：巡检配置与列表筛选职责分离，支持深浅主题无缝切换</figcaption>
           </figure>
         </div>
       </div>
@@ -510,7 +510,7 @@
           <details>
             <summary>没有大模型 API Key 能不能正常使用？</summary>
             <div class="details-body">
-              <p>完全可以。岗位巡检、9 大职业赛道规则过滤、5 维度本地能力打分、3 档企业风控评估、3 套基础打招呼模板、图片简历发送和多平台台账管理全部在本地 Rust 引擎内离线运行，不依赖任何付费大模型接口。</p>
+              <p>完全可以。岗位巡检、9 大职业赛道规则过滤、本地能力打分、基础企业背调线索、最多 3 条个人常用语（零系统套话）、高清图片简历发送和多平台台账管理全部在本地 Rust 引擎内离线运行；配置任意 OpenAI 兼容模型后，可进一步解锁 AI 单次深度匹配、结构化企业背调提炼与高情商回复建议。</p>
             </div>
           </details>
 
