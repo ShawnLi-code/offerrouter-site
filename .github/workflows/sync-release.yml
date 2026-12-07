@@ -35,31 +35,58 @@ jobs:
             Authorization: `Bearer ${process.env.GH_TOKEN}`,
           };
 
+          async function fetchWithRetry(url, opts, attempts = 3) {
+            let lastRes = null;
+            let lastErr = null;
+            for (let i = 0; i < attempts; i += 1) {
+              try {
+                const res = await fetch(url, opts);
+                if (res.ok || (res.status < 500 && res.status !== 429)) return res;
+                lastRes = res;
+              } catch (err) {
+                lastErr = err;
+              }
+              await new Promise((r) => setTimeout(r, 2000 * (i + 1)));
+            }
+            if (lastRes) return lastRes;
+            throw lastErr || new Error(`Failed to fetch ${url}`);
+          }
+
           async function main() {
             const [repoRes, relRes] = await Promise.all([
-              fetch(`https://api.github.com/repos/${REPO}`, { headers }),
-              fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers }),
+              fetchWithRetry(`https://api.github.com/repos/${REPO}`, { headers }),
+              fetchWithRetry(`https://api.github.com/repos/${REPO}/releases/latest`, { headers }),
             ]);
-            if (!relRes.ok) {
-              throw new Error(`Failed to fetch latest release: HTTP ${relRes.status}`);
-            }
             const repo = repoRes.ok ? await repoRes.json() : {};
-            const rel = await relRes.json();
+            let rel = null;
+            if (relRes.ok) {
+              rel = await relRes.json();
+            } else {
+              const fallbackRes = await fetchWithRetry(
+                `https://github.com/${REPO}/releases/latest/download/latest.json`,
+                { headers: { Accept: "application/json", "User-Agent": "offerrouter-site-sync/1.0" } }
+              );
+              if (!fallbackRes.ok) {
+                throw new Error(`Failed to fetch latest release: HTTP ${relRes.status} (manifest fallback HTTP ${fallbackRes.status})`);
+              }
+              rel = await fallbackRes.json();
+            }
 
-            const tag = String(rel.tag_name || "").trim();
+            const tag = String(rel.tag_name || rel.tag || "").trim();
             if (!tag) throw new Error("Empty tag_name in latest release");
             const version = tag.replace(/^v/i, "");
 
             const assets = (Array.isArray(rel.assets) ? rel.assets : [])
-              .filter((a) => a && a.name && a.browser_download_url)
+              .filter((a) => a && a.name && a.name !== "latest.json" && (a.browser_download_url || a.url))
               .map((a) => {
+                const dlUrl = a.browser_download_url || a.url;
                 const rawDigest = String(a.digest || "");
-                const sha256 = rawDigest.startsWith("sha256:") ? rawDigest.slice(7) : "";
+                const sha256 = a.sha256 || (rawDigest.startsWith("sha256:") ? rawDigest.slice(7) : "");
                 return {
                   name: a.name,
                   size: Number(a.size || 0),
-                  url: a.browser_download_url,
-                  browser_download_url: a.browser_download_url,
+                  url: dlUrl,
+                  browser_download_url: dlUrl,
                   ...(sha256 ? { sha256 } : {}),
                 };
               });
