@@ -2,7 +2,7 @@ name: Sync Latest OfferRouter Release
 
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "0 */6 * * *"
   workflow_dispatch:
   repository_dispatch:
     types: [offerrouter-release]
@@ -19,11 +19,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout site repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Fetch latest release metadata from ShawnLi-code/OfferRouter
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           node - <<'EOF'
           const fs = require("node:fs");
@@ -59,17 +60,22 @@ jobs:
             ]);
             const repo = repoRes.ok ? await repoRes.json() : {};
             let rel = null;
-            if (relRes.ok) {
-              rel = await relRes.json();
-            } else {
+            if (!relRes.ok) {
               const fallbackRes = await fetchWithRetry(
                 `https://github.com/${REPO}/releases/latest/download/latest.json`,
                 { headers: { Accept: "application/json", "User-Agent": "offerrouter-site-sync/1.0" } }
               );
               if (!fallbackRes.ok) {
-                throw new Error(`Failed to fetch latest release: HTTP ${relRes.status} (manifest fallback HTTP ${fallbackRes.status})`);
+                const msg = `Failed to fetch latest release: HTTP ${relRes.status} (manifest fallback HTTP ${fallbackRes.status})`;
+                if (process.env.EVENT_NAME === "schedule") {
+                  console.log(`::warning::Transient upstream error during scheduled sync (${msg}); skipping this cycle.`);
+                  return;
+                }
+                throw new Error(msg);
               }
               rel = await fallbackRes.json();
+            } else {
+              rel = await relRes.json();
             }
 
             const tag = String(rel.tag_name || rel.tag || "").trim();
@@ -114,6 +120,10 @@ jobs:
           }
 
           main().catch((err) => {
+            if (process.env.EVENT_NAME === "schedule") {
+              console.log(`::warning::Transient scheduled sync error (${err?.message || err}); skipping this cycle.`);
+              process.exit(0);
+            }
             console.error(err);
             process.exit(1);
           });
