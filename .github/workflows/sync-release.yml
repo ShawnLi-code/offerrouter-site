@@ -1,0 +1,106 @@
+name: Sync Latest OfferRouter Release
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+  repository_dispatch:
+    types: [offerrouter-release]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-offerrouter-release
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout site repository
+        uses: actions/checkout@v4
+
+      - name: Fetch latest release metadata from ShawnLi-code/OfferRouter
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node - <<'EOF'
+          const fs = require("node:fs");
+
+          const REPO = "ShawnLi-code/OfferRouter";
+          const headers = {
+            Accept: "application/vnd.github+json",
+            "User-Agent": "offerrouter-site-sync/1.0",
+            Authorization: `Bearer ${process.env.GH_TOKEN}`,
+          };
+
+          async function main() {
+            const [repoRes, relRes] = await Promise.all([
+              fetch(`https://api.github.com/repos/${REPO}`, { headers }),
+              fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers }),
+            ]);
+            if (!relRes.ok) {
+              throw new Error(`Failed to fetch latest release: HTTP ${relRes.status}`);
+            }
+            const repo = repoRes.ok ? await repoRes.json() : {};
+            const rel = await relRes.json();
+
+            const tag = String(rel.tag_name || "").trim();
+            if (!tag) throw new Error("Empty tag_name in latest release");
+            const version = tag.replace(/^v/i, "");
+
+            const assets = (Array.isArray(rel.assets) ? rel.assets : [])
+              .filter((a) => a && a.name && a.browser_download_url)
+              .map((a) => {
+                const rawDigest = String(a.digest || "");
+                const sha256 = rawDigest.startsWith("sha256:") ? rawDigest.slice(7) : "";
+                return {
+                  name: a.name,
+                  size: Number(a.size || 0),
+                  url: a.browser_download_url,
+                  browser_download_url: a.browser_download_url,
+                  ...(sha256 ? { sha256 } : {}),
+                };
+              });
+
+            const manifest = {
+              repo: REPO,
+              tag,
+              version,
+              name: rel.name || `OfferRouter ${tag}`,
+              published_at: rel.published_at || "",
+              html_url: rel.html_url || `https://github.com/${REPO}/releases/tag/${tag}`,
+              stars: typeof repo.stargazers_count === "number" ? repo.stargazers_count : null,
+              body: String(rel.body || "").slice(0, 4000),
+              assets,
+            };
+
+            const nextJson = JSON.stringify(manifest, null, 2) + "\n";
+            const prevJson = fs.existsSync("release.json") ? fs.readFileSync("release.json", "utf8") : "";
+            if (nextJson !== prevJson) {
+              fs.writeFileSync("release.json", nextJson, "utf8");
+              console.log(`Updated release.json -> ${tag} (${assets.length} assets, stars=${manifest.stars})`);
+            } else {
+              console.log(`release.json already up to date (${tag})`);
+            }
+          }
+
+          main().catch((err) => {
+            console.error(err);
+            process.exit(1);
+          });
+          EOF
+
+      - name: Commit and push if release.json changed
+        run: |
+          if git diff --quiet release.json; then
+            echo "No release changes detected."
+            exit 0
+          fi
+          TAG=$(node -p "JSON.parse(require('fs').readFileSync('release.json','utf8')).tag")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add release.json
+          git commit -m "chore(site): sync release manifest to ${TAG}"
+          git push

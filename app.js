@@ -106,24 +106,132 @@ function highlightDetectedOs(osKey) {
   const heroBtn = document.getElementById("hero-os-download");
   if (!heroBtn) return;
   const labels = {
-    windows: "下载 Windows 版 (v1.0.1)",
-    macos: "下载 macOS 版 (v1.0.1)",
-    linux: "下载 Linux 版 (v1.0.1)",
+    windows: "下载 Windows 最新版",
+    macos: "下载 macOS 最新版",
+    linux: "下载 Linux 最新版",
   };
-  heroBtn.textContent = labels[osKey] || "下载 v1.0.1 桌面版";
+  heroBtn.textContent = labels[osKey] || "下载最新桌面版";
+}
+
+function compareSemverTag(a = "0.0.0", b = "0.0.0") {
+  const parse = (s) =>
+    String(s || "")
+      .trim()
+      .replace(/^v/i, "")
+      .split("-")[0]
+      .split(".")
+      .map((n) => Number.parseInt(n, 10) || 0);
+  const pa = parse(a);
+  const pb = parse(b);
+  for (let i = 0; i < 3; i += 1) {
+    if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
+  }
+  return 0;
+}
+
+function formatSizeMb(bytes) {
+  if (!bytes || bytes <= 0) return "";
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function applyReleasePayload(payload, osKey) {
+  if (!payload) return;
+
+  if (typeof payload.stars === "number") {
+    const starEl = document.getElementById("github-star-count");
+    if (starEl) starEl.textContent = `${payload.stars} Stars`;
+  }
+
+  const tag = payload.tag || "";
+  const assets = Array.isArray(payload.assets) ? payload.assets : [];
+  const findAssetObj = (re) => assets.find((a) => a && re.test(a.name || "")) || null;
+  const fallbackUrl = payload.htmlUrl || payload.html_url || RELEASES_FALLBACK;
+
+  const matched = {
+    "win-setup": findAssetObj(/setup\.exe$/i),
+    "win-portable": findAssetObj(/portable.*\.exe$/i),
+    "win-msi": findAssetObj(/\.msi$/i),
+    "mac-arm": findAssetObj(/aarch64\.dmg$/i),
+    "mac-intel": findAssetObj(/x64\.dmg$/i),
+    "linux-appimage": findAssetObj(/\.AppImage$/i),
+    "linux-deb": findAssetObj(/\.deb$/i),
+  };
+
+  document.querySelectorAll("[data-asset-key]").forEach((a) => {
+    const item = matched[a.dataset.assetKey];
+    a.href = item?.url || item?.browser_download_url || fallbackUrl;
+    if (a.dataset.assetKey === "win-setup" && item?.size) {
+      a.textContent = `下载安装包 (.exe · ${formatSizeMb(item.size)})`;
+    }
+  });
+
+  document.querySelectorAll("[data-spec-name]").forEach((el) => {
+    const item = matched[el.dataset.specName];
+    if (item?.name) el.textContent = item.name;
+  });
+
+  document.querySelectorAll("[data-spec-size]").forEach((el) => {
+    const item = matched[el.dataset.specSize];
+    if (item?.size) {
+      const suffix = el.dataset.specSize === "win-portable" ? "，免安装" : "";
+      el.textContent = `（${formatSizeMb(item.size)}${suffix}）`;
+    }
+  });
+
+  const heroBtn = document.getElementById("hero-os-download");
+  if (heroBtn) {
+    const osItem =
+      osKey === "macos"
+        ? matched["mac-arm"]
+        : osKey === "linux"
+          ? matched["linux-appimage"]
+          : matched["win-setup"];
+    const osName = osKey === "macos" ? "macOS" : osKey === "linux" ? "Linux" : "Windows";
+    heroBtn.href = osItem?.url || osItem?.browser_download_url || fallbackUrl;
+    heroBtn.textContent = tag ? `下载 ${osName} 版 (${tag})` : `下载 ${osName} 最新版`;
+  }
+
+  const lead = document.getElementById("download-version-lead");
+  if (lead && tag) {
+    lead.textContent = `所有发行包均由 GitHub Actions 从公开源码自动编译构建，当前最新版本 ${tag}。运行前请在本机准备好 Ego Lite 浏览器（未安装也可先体验离线模式）。`;
+  }
+
+  const closeCta = document.getElementById("close-release-cta");
+  if (closeCta) {
+    closeCta.href = fallbackUrl;
+    if (tag) closeCta.textContent = `前往 GitHub Releases 下载 ${tag}`;
+  }
 }
 
 async function hydrateGitHubData(osKey) {
-  const CACHE_KEY = "offerrouter_gh_cache_v1";
-  let payload = null;
+  let manifestPayload = null;
+
+  // 1. Primary: same-origin release.json (synced automatically by GitHub Actions; zero API rate limits / zero CORS)
   try {
-    const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
-    if (cached && Date.now() - cached.ts < 10 * 60 * 1000) {
-      payload = cached.data;
+    const localRes = await fetch("./release.json", { cache: "no-cache" });
+    if (localRes.ok) {
+      const data = await localRes.json();
+      manifestPayload = {
+        stars: typeof data.stars === "number" ? data.stars : null,
+        tag: data.tag || (data.version ? `v${data.version}` : ""),
+        htmlUrl: data.html_url || RELEASES_FALLBACK,
+        assets: Array.isArray(data.assets) ? data.assets : [],
+      };
+      applyReleasePayload(manifestPayload, osKey);
     }
   } catch {}
 
-  if (!payload) {
+  // 2. Opportunistic live refresh via GitHub REST API (gracefully ignored on HTTP 403 rate limit)
+  const CACHE_KEY = "offerrouter_gh_cache_v2";
+  let livePayload = null;
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
+    if (cached && Date.now() - cached.ts < 10 * 60 * 1000) {
+      livePayload = cached.data;
+    }
+  } catch {}
+
+  if (!livePayload) {
     try {
       const [repoRes, relRes] = await Promise.all([
         fetch(`https://api.github.com/repos/${REPO}`, { headers: { Accept: "application/vnd.github+json" } }),
@@ -131,61 +239,40 @@ async function hydrateGitHubData(osKey) {
       ]);
       const repoJson = repoRes.ok ? await repoRes.json() : null;
       const relJson = relRes.ok ? await relRes.json() : null;
-      payload = {
-        stars: repoJson?.stargazers_count ?? null,
-        tag: relJson?.tag_name || "v1.0.1",
-        htmlUrl: relJson?.html_url || RELEASES_FALLBACK,
-        assets: Array.isArray(relJson?.assets)
-          ? relJson.assets.map((a) => ({ name: a.name, url: a.browser_download_url }))
-          : [],
-      };
-      try {
-        sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: payload }));
-      } catch {}
+      if (repoJson || relJson) {
+        livePayload = {
+          stars: typeof repoJson?.stargazers_count === "number" ? repoJson.stargazers_count : null,
+          tag: relJson?.tag_name || "",
+          htmlUrl: relJson?.html_url || "",
+          assets: Array.isArray(relJson?.assets)
+            ? relJson.assets.map((a) => ({ name: a.name, size: a.size, url: a.browser_download_url }))
+            : [],
+        };
+        try {
+          sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: livePayload }));
+        } catch {}
+      }
     } catch {
       return;
     }
   }
 
-  if (typeof payload.stars === "number") {
-    const starEl = document.getElementById("github-star-count");
-    if (starEl) starEl.textContent = `${payload.stars} Stars`;
-  }
+  if (!livePayload) return;
 
-  const tag = payload.tag || "v1.0.1";
-  const findAsset = (re) => payload.assets.find((a) => re.test(a.name))?.url || payload.htmlUrl || RELEASES_FALLBACK;
-
-  const assetMap = {
-    "win-setup": findAsset(/setup\.exe$/i),
-    "win-portable": findAsset(/portable.*\.exe$/i),
-    "mac-arm": findAsset(/aarch64\.dmg$/i),
-    "mac-intel": findAsset(/x64\.dmg$/i),
-    "linux-appimage": findAsset(/\.AppImage$/i),
-    "linux-deb": findAsset(/\.deb$/i),
+  const merged = {
+    stars: typeof livePayload.stars === "number" ? livePayload.stars : manifestPayload?.stars ?? null,
+    tag: manifestPayload?.tag || "",
+    htmlUrl: manifestPayload?.htmlUrl || RELEASES_FALLBACK,
+    assets: manifestPayload?.assets || [],
   };
 
-  document.querySelectorAll("[data-asset-key]").forEach((a) => {
-    const href = assetMap[a.dataset.assetKey];
-    if (href) a.href = href;
-  });
-
-  const heroBtn = document.getElementById("hero-os-download");
-  if (heroBtn) {
-    const osHref =
-      osKey === "macos"
-        ? assetMap["mac-arm"]
-        : osKey === "linux"
-          ? assetMap["linux-appimage"]
-          : assetMap["win-setup"];
-    const osName = osKey === "macos" ? "macOS" : osKey === "linux" ? "Linux" : "Windows";
-    heroBtn.href = osHref;
-    heroBtn.textContent = `下载 ${osName} 版 (${tag})`;
+  if (livePayload.tag && (!merged.tag || compareSemverTag(livePayload.tag, merged.tag) >= 0)) {
+    merged.tag = livePayload.tag;
+    merged.htmlUrl = livePayload.htmlUrl || merged.htmlUrl;
+    if (livePayload.assets.length > 0) merged.assets = livePayload.assets;
   }
 
-  const lead = document.getElementById("download-version-lead");
-  if (lead) {
-    lead.textContent = `所有发行包均由 GitHub Actions 从公开源码自动编译构建，当前最新版本 ${tag}。运行前请在本机准备好 Ego Lite 浏览器。`;
-  }
+  applyReleasePayload(merged, osKey);
 }
 
 /* --------------------------------------------------------------------------
