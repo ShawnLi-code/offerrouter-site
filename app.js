@@ -1,81 +1,77 @@
 /**
  * OfferRouter Standalone Website Interactivity
  * - Zero backend / zero external JS dependencies
- * - OS-aware download CTA & GitHub Releases live hydration (graceful fallback)
- * - Modern dark-mode-toggle state management (<meta name="color-scheme"> + storage sync)
+ * - Black-Gold Obsidian default theme + Warm Platinum Light toggle (<meta name="color-scheme"> + storage sync)
+ * - Hero stage screenshot theme sync & Multi-view workflow showcase tabs
+ * - OS-aware download CTA & GitHub Releases / release.json live hydration (graceful fallback)
  * - Live Company Intel & Match Router Simulator (3 tracks x 2 company intel modes)
  * - Accessible FAQ expand/collapse all & one-click command copy
  */
 
 const REPO = "ShawnLi-code/OfferRouter";
 const RELEASES_FALLBACK = `https://github.com/${REPO}/releases/latest`;
+const THEME_STORAGE_KEY = "offerrouter-site-theme";
 
 /* --------------------------------------------------------------------------
-   1. Color Scheme Toggle (obeys modern-web-guidance: dark-mode-toggle)
+   1. Theme Toggle: Black-Gold Obsidian (default "dark") <-> Warm Platinum ("light")
    -------------------------------------------------------------------------- */
 function initThemeToggle() {
   const meta = document.querySelector('meta[name="color-scheme"]');
   const btn = document.getElementById("theme-toggle");
   if (!meta || !btn) return;
 
-  const getSystemScheme = () =>
-    window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  const getCurrentTheme = () =>
+    document.documentElement.dataset.theme === "light" ? "light" : "dark";
 
-  const getStoredScheme = () => {
-    try {
-      const val = localStorage.getItem("color-scheme");
-      return val === "light" || val === "dark" ? val : null;
-    } catch {
-      return null;
-    }
-  };
-
-  const applyScheme = (stored) => {
-    meta.content = stored ?? "light dark";
-  };
-
-  btn.addEventListener("click", () => {
-    const system = getSystemScheme();
-    const currentRendered = getStoredScheme() ?? system;
-    const target = currentRendered === "dark" ? "light" : "dark";
-
-    let nextStored = null;
-    if (target !== system) {
-      nextStored = target;
+  const applyTheme = (theme, persist = false) => {
+    const normalized = theme === "light" ? "light" : "dark";
+    document.documentElement.dataset.theme = normalized;
+    meta.content = normalized;
+    btn.setAttribute(
+      "aria-label",
+      normalized === "dark"
+        ? "当前为黑金曜石主题，点击切换为暖铂浅色"
+        : "当前为暖铂浅色主题，点击切换为黑金曜石"
+    );
+    if (persist) {
       try {
-        localStorage.setItem("color-scheme", target);
-      } catch {}
-    } else {
-      try {
-        localStorage.removeItem("color-scheme");
+        localStorage.setItem(THEME_STORAGE_KEY, normalized);
       } catch {}
     }
-    applyScheme(nextStored);
 
-    // Sync hero stage preview unless visitor explicitly locked a screenshot theme
+    // Sync hero stage preview unless visitor explicitly picked a screenshot theme
     const stageMedia = document.getElementById("hero-stage-media");
     if (stageMedia && stageMedia.dataset.userPicked !== "true") {
-      setStageShot(target, false);
+      setStageShot(normalized, false);
     }
+  };
+
+  // Sync initial button label & stage media with resolved theme from anti-FOUC inline script
+  applyTheme(getCurrentTheme(), false);
+
+  btn.addEventListener("click", () => {
+    const next = getCurrentTheme() === "dark" ? "light" : "dark";
+    applyTheme(next, true);
   });
 
   window.addEventListener("storage", (e) => {
-    if (e.key === "color-scheme") {
-      applyScheme(getStoredScheme());
+    if (e.key === THEME_STORAGE_KEY) {
+      applyTheme(e.newValue === "light" ? "light" : "dark", false);
     }
   });
 }
 
 /* --------------------------------------------------------------------------
-   2. Hero Stage Light / Dark Screenshot Switcher
+   2. Hero Stage Black-Gold / Warm Platinum Screenshot Switcher
    -------------------------------------------------------------------------- */
 function setStageShot(shot, userPicked = true) {
   const stageMedia = document.getElementById("hero-stage-media");
   if (!stageMedia) return;
-  stageMedia.dataset.activeShot = shot;
+  const normalized = shot === "light" ? "light" : "dark";
+  stageMedia.dataset.activeShot = normalized;
   if (userPicked) stageMedia.dataset.userPicked = "true";
   document.querySelectorAll("[data-stage-shot]").forEach((b) => {
-    b.classList.toggle("is-active", b.dataset.stageShot === shot);
+    b.classList.toggle("is-active", b.dataset.stageShot === normalized);
   });
 }
 
@@ -83,6 +79,36 @@ function initHeroStageSwitcher() {
   document.querySelectorAll("[data-stage-shot]").forEach((btn) => {
     btn.addEventListener("click", () => {
       setStageShot(btn.dataset.stageShot, true);
+    });
+  });
+}
+
+/* --------------------------------------------------------------------------
+   2.5 Full Workflow Multi-View Showcase Switcher (Deliveries / Resumes / Funnel)
+   -------------------------------------------------------------------------- */
+function initWorkflowShowcase() {
+  const stage = document.getElementById("workflow-stage");
+  const tabs = [...document.querySelectorAll("[data-wf-view]")];
+  const panels = [...document.querySelectorAll("[data-wf-panel]")];
+  if (!stage || !tabs.length || !panels.length) return;
+
+  const activate = (viewKey) => {
+    stage.dataset.activeView = viewKey;
+    tabs.forEach((tab) => {
+      const active = tab.dataset.wfView === viewKey;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-selected", String(active));
+    });
+    panels.forEach((panel) => {
+      const active = panel.dataset.wfPanel === viewKey;
+      panel.hidden = !active;
+      panel.classList.toggle("is-active", active);
+    });
+  };
+
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      activate(tab.dataset.wfView);
     });
   });
 }
@@ -143,6 +169,11 @@ function applyReleasePayload(payload, osKey) {
   }
 
   const tag = payload.tag || "";
+  const navBadge = document.getElementById("nav-version-badge");
+  if (navBadge && tag) {
+    navBadge.textContent = tag;
+  }
+
   const assets = Array.isArray(payload.assets) ? payload.assets : [];
   const findAssetObj = (re) => assets.find((a) => a && re.test(a.name || "")) || null;
   const fallbackUrl = payload.htmlUrl || payload.html_url || RELEASES_FALLBACK;
@@ -156,6 +187,16 @@ function applyReleasePayload(payload, osKey) {
     "linux-appimage": findAssetObj(/\.AppImage$/i),
     "linux-deb": findAssetObj(/\.deb$/i),
   };
+
+  if (matched["win-setup"]?.size) {
+    const mb = formatSizeMb(matched["win-setup"].size);
+    const factSize = document.getElementById("fact-size-val");
+    if (factSize) factSize.textContent = mb;
+    const heroMeta = document.getElementById("hero-release-meta");
+    if (heroMeta) {
+      heroMeta.textContent = `支持 Windows x64、macOS（Apple Silicon / Intel）与 Linux · 安装包轻至 ${mb} · MIT 开源协议`;
+    }
+  }
 
   document.querySelectorAll("[data-asset-key]").forEach((a) => {
     const item = matched[a.dataset.assetKey];
@@ -276,16 +317,16 @@ async function hydrateGitHubData(osKey) {
 }
 
 /* --------------------------------------------------------------------------
-   4. Live Interactive Risk & Match Router Simulator (3 tracks x 3 risk modes)
+   4. Live Interactive Risk & Match Router Simulator (3 tracks x 2 company intel modes)
    -------------------------------------------------------------------------- */
 const SIM_DATA = {
   ai_algo: [
     {
       id: "ai-1",
       title: "AI Agent 应用研发工程师",
-      company: "极光智算科技（示例）",
-      meta: "深圳 · 南山区 · C轮 · 500-999人 · 技术负责人直招",
-      salary: "22-35K·15薪",
+      company: "青屿云数科技（示例）",
+      meta: "上海 · 徐汇区 · C轮 · 500-999人 · 技术负责人直招",
+      salary: "28-42K·15薪",
       matchScore: 94,
       advice: "推荐沟通",
       skills: ["LLM Agent", "RAG 混合检索", "Python / Rust", "评测闭环"],
@@ -295,19 +336,13 @@ const SIM_DATA = {
           zone: "GREEN",
           label: "绿区 · 常规直投",
           riskScore: 10,
-          evidence: ["业务技术负责人直招，无外包与收费实训特征", "C轮 500-999 人成长型自研团队，口碑检索无异常", "JD 与候选人 Agent / RAG 核心经历高度吻合"],
+          evidence: ["业务技术负责人直招，无外包与收费实训特征", "C轮 500-999 人成长型自研团队，工商参保与披露一致", "JD 与候选人 Agent / RAG 核心经历高度吻合"],
         },
         big_tech: {
           zone: "GREEN",
           label: "绿区 · 稳健优先",
           riskScore: 8,
           evidence: ["C轮中大规模规范融资企业，稳健模式正向加分", "核心研发自研岗位，无驻场或人力外派标识", "技术栈与目标薪资区间完全命中"],
-        },
-        strict_bgcheck: {
-          zone: "YELLOW",
-          label: "黄区 · 探底确认",
-          riskScore: 38,
-          evidence: ["500+ 人 C 轮企业通常存在标准入职背调流程", "无外包与负面舆情，但严背调模式建议二面前确认背调范围", "可先正常沟通技术匹配度，再评估入职流程"],
         },
       },
     },
@@ -316,8 +351,8 @@ const SIM_DATA = {
       title: "大模型工程效能与评测工程师",
       company: "启明云动网络（示例）",
       meta: "上海 · 徐汇区 · 已上市 · 1000-9999人 · HRBP",
-      salary: "18-28K·14薪",
-      matchScore: 86,
+      salary: "24-36K·15薪",
+      matchScore: 88,
       advice: "匹配良好",
       skills: ["模型评测集", "幻觉检测", "Prompt 调优", "Docker"],
       greeting: "陆女士您好，看到贵司大模型评测平台岗位。我之前搭过离线/在线 RAG 评测集和坏例回流工具，平时 Python 和工程自动化用得比较多，方便先看下简历聊聊具体业务场景吗？",
@@ -326,7 +361,7 @@ const SIM_DATA = {
           zone: "GREEN",
           label: "绿区 · 常规直投",
           riskScore: 14,
-          evidence: ["上市公司与 HRBP 在平衡模式下仅作中性标注，不扣风险分", "岗位职责清晰，无画饼或培训引流信号", "评测与工程效能方向匹配良好"],
+          evidence: ["上市公司与 HRBP 在通用背调模式下中性展示，无外包信号", "岗位职责清晰，无画饼或培训引流特征", "评测与工程效能方向匹配良好"],
         },
         big_tech: {
           zone: "GREEN",
@@ -334,42 +369,30 @@ const SIM_DATA = {
           riskScore: 5,
           evidence: ["已上市千人以上规模企业，命中大厂稳健优先加分规则", "业务线稳定，技术团队建制规范", "推荐作为稳健梯队优先沟通"],
         },
-        strict_bgcheck: {
-          zone: "RED",
-          label: "红区 · 严背调预警",
-          riskScore: 78,
-          evidence: ["已上市千人企业 + HRBP 招聘链路，高概率启用第三方深度背调", "严背调避险模式下自动抬升风险分，提醒谨慎核对经历口径", "建议优先投递绿区直招自研团队"],
-        },
       },
     },
     {
       id: "ai-3",
       title: "大模型驻场开发工程师（客户项目组）",
-      company: "示例外包人力科技",
-      meta: "深圳 · 福田区 · 不需要融资 · 驻场外包 · 招聘顾问",
-      salary: "15-20K",
-      matchScore: 61,
+      company: "远帆软件外包服务（示例）",
+      meta: "上海 · 浦东新区 · 不需要融资 · 驻场外包 · 招聘顾问",
+      salary: "18-24K",
+      matchScore: 64,
       advice: "匹配偏低",
       skills: ["Python 接口", "驻场联调"],
       greeting: "您好，看到该岗位标注为驻场项目组形式，想先确认一下劳动合同主体与日常办公安排，方便的话再进一步交换简历。",
       modes: {
         balanced: {
           zone: "RED",
-          label: "红区 · 外包提示",
-          riskScore: 82,
-          evidence: ["JD 明确出现「外包驻场」与人力服务特征", "合同主体与实际用工方分离，常规模式下标红提示", "薪资位于期望下沿，建议慎重决定是否沟通"],
+          label: "红区 · 外包预警",
+          riskScore: 86,
+          evidence: ["JD 明确出现「外包驻场」与人力服务特征", "合同主体与实际用工方分离，列表直接标出外包预警微标", "薪资位于期望下沿，建议慎重决定是否沟通"],
         },
         big_tech: {
           zone: "RED",
           label: "红区 · 外包拦截",
-          riskScore: 88,
-          evidence: ["非自研主体 + 驻场外包，在大厂稳健模式下触发高风险预警", "企业无规范融资信息，职业成长路径受限", "建议跳过或加入个人观察名单"],
-        },
-        strict_bgcheck: {
-          zone: "RED",
-          label: "红区 · 双重高危",
-          riskScore: 92,
-          evidence: ["同时命中「驻场外包」与「客户方第三方严背调」两项高危信号", "自动归入谨慎核对区，防止批量打招呼误投", "默认从批量快捷选岗中排除"],
+          riskScore: 90,
+          evidence: ["非自研主体 + 驻场外包，在稳健模式下触发高风险预警", "企业无规范融资信息，职业成长路径受限", "批量快捷选岗默认跳过，支持一键拉黑"],
         },
       },
     },
@@ -380,7 +403,7 @@ const SIM_DATA = {
       title: "AI 应用测试与语音评测工程师",
       company: "声域智能科技（示例）",
       meta: "广州 · 天河区 · B轮 · 100-499人 · 测试负责人",
-      salary: "14-22K·14薪",
+      salary: "16-24K·14薪",
       matchScore: 93,
       advice: "推荐沟通",
       skills: ["大模型评测", "语音交互", "Python / Pytest", "接口自动化"],
@@ -398,20 +421,14 @@ const SIM_DATA = {
           riskScore: 32,
           evidence: ["B轮中小型团队，技术贴合度极高但规模未达千人上市公司门槛", "大厂稳健模式下提示核对业务现金流与团队稳定性", "建议面中重点了解核心产品商业化进展"],
         },
-        strict_bgcheck: {
-          zone: "GREEN",
-          label: "绿区 · 低背调直招",
-          riskScore: 15,
-          evidence: ["中型自研技术团队，无央国企/金融强背调信号", "负责人直招流程轻快，适合快速推进面试", "匹配分 93，建议优先发出图片简历"],
-        },
       },
     },
     {
       id: "qa-2",
-      title: "软件测试工程师（银行核心业务）",
+      title: "软件测试工程师（金融核心业务）",
       company: "华信金服科技（示例）",
       meta: "深圳 · 福田区 · 已上市 · 1000-9999人 · HRBP",
-      salary: "15-20K",
+      salary: "18-24K",
       matchScore: 79,
       advice: "匹配良好",
       skills: ["功能测试", "接口测试", "SQL 校验", "缺陷管理"],
@@ -429,42 +446,30 @@ const SIM_DATA = {
           riskScore: 18,
           evidence: ["已上市千人以上规模金融科技公司，组织规范度高", "在稳健优先模式下风险权重下调", "适合看重平台稳定性的候选人"],
         },
-        strict_bgcheck: {
-          zone: "RED",
-          label: "红区 · 金融严背调",
-          riskScore: 86,
-          evidence: ["命中「银行/金融 + 上市公司 + HRBP」严背调高危组合", "高概率要求查流水、个税及多层雇主核验", "严背调避险模式已标红拦截"],
-        },
       },
     },
     {
       id: "qa-3",
       title: "零基础 AI 测试实训生（岗前培训）",
-      company: "某优才实训中心（示例）",
+      company: "优才实训中心（示例）",
       meta: "广州 · 白云区 · 0-20人 · 招聘专员",
-      salary: "8-15K",
-      matchScore: 28,
+      salary: "8-14K",
+      matchScore: 26,
       advice: "匹配偏低",
       skills: ["未命中核心技术栈"],
-      greeting: "该岗位已触发反诈/培训引流闸门，系统已自动跳过，不建议发起沟通。",
+      greeting: "该岗位已触发反诈/培训引流闸门，系统已自动过滤出待看列表，不建议发起沟通。",
       modes: {
         balanced: {
           zone: "RED",
           label: "红区 · 培训引流拦截",
           riskScore: 95,
-          evidence: ["命中「零基础 + 岗前培训」高危培训贷/招转培特征", "所有风控模式下均强制拦截，保护求职者免踩坑", "已自动过滤出待沟通队列"],
+          evidence: ["命中「零基础 + 岗前培训」高危培训贷/招转培特征", "所有背调模式下均强制拦截，保护求职者免踩坑", "已自动过滤出待沟通队列"],
         },
         big_tech: {
           zone: "RED",
           label: "红区 · 培训引流拦截",
           riskScore: 96,
           evidence: ["命中招转培反诈闸门 + 极小微无融资主体", "强制标红并禁止批量自动打招呼", "建议直接拉黑同主体公司"],
-        },
-        strict_bgcheck: {
-          zone: "RED",
-          label: "红区 · 培训引流拦截",
-          riskScore: 96,
-          evidence: ["命中反诈/岗前实训拦截规则，所有模式下零容忍", "不消耗任何每日沟通额度", "支持一键加入本地黑名单"],
         },
       },
     },
@@ -475,7 +480,7 @@ const SIM_DATA = {
       title: "Rust / Go 高并发服务端开发工程师",
       company: "云帆基础软件（示例）",
       meta: "杭州 · 滨江区 · C轮 · 500-999人 · 架构师直招",
-      salary: "25-40K·15薪",
+      salary: "30-45K·15薪",
       matchScore: 96,
       advice: "推荐沟通",
       skills: ["Rust / Go", "高并发微服务", "PostgreSQL", "Redis / K8s"],
@@ -491,13 +496,7 @@ const SIM_DATA = {
           zone: "GREEN",
           label: "绿区 · 稳健优先",
           riskScore: 6,
-          evidence: ["C轮 500+ 人明星基础软件企业，研发投入稳定", "理想薪资高亮区间内，匹配分 96", "推荐置顶收藏并优先沟通"],
-        },
-        strict_bgcheck: {
-          zone: "YELLOW",
-          label: "黄区 · 探底确认",
-          riskScore: 36,
-          evidence: ["中大型 C 轮技术公司可能有常规背景核验", "无外包/金融等高危背调项，建议面中温和确认", "技术契合度极高，值得推进"],
+          evidence: ["C轮 500+ 人基础软件企业，研发投入稳定", "理想薪资高亮区间内，匹配分 96", "推荐置顶收藏并优先沟通"],
         },
       },
     },
@@ -506,7 +505,7 @@ const SIM_DATA = {
       title: "Java 后端开发（电商中台）",
       company: "星驰零售集团（示例）",
       meta: "上海 · 长宁区 · 已上市 · 10000人以上 · HRBP",
-      salary: "22-32K·15薪",
+      salary: "24-35K·15薪",
       matchScore: 84,
       advice: "匹配良好",
       skills: ["Java / Spring", "分布式事务", "MySQL", "Kafka"],
@@ -523,12 +522,6 @@ const SIM_DATA = {
           label: "绿区 · 大厂首选",
           riskScore: 4,
           evidence: ["万人已上市头部平台，命中大厂稳健优先最高加分档", "简历背书与规范度俱佳", "优先推荐投递"],
-        },
-        strict_bgcheck: {
-          zone: "RED",
-          label: "红区 · 大厂严背调",
-          riskScore: 80,
-          evidence: ["万人上市公司 + HRBP 体系，通常执行标准第三方严背调", "严背调避险模式下标红提醒", "建议按需核对工作履历与流水一致性"],
         },
       },
     },
@@ -547,19 +540,13 @@ const SIM_DATA = {
           zone: "RED",
           label: "红区 · 外包预警",
           riskScore: 84,
-          evidence: ["命中大厂驻场外包 + 人力服务商特征", "普通平衡模式下已标红提示风险", "不建议优先消耗沟通额度"],
+          evidence: ["命中大厂驻场外包 + 人力服务商特征", "通用背调模式下已标红提示风险", "不建议优先消耗每日沟通额度"],
         },
         big_tech: {
           zone: "RED",
           label: "红区 · 外包拦截",
           riskScore: 90,
           evidence: ["外包驻场不符合自研稳健优先标准", "已自动区分于大厂正式编制岗位", "批量投递默认跳过"],
-        },
-        strict_bgcheck: {
-          zone: "RED",
-          label: "红区 · 驻场+严背调",
-          riskScore: 94,
-          evidence: ["大厂驻场外包往往需同时通过外包方与甲方双重背调", "风险分 94，强烈建议跳过", "支持一键加入企业黑名单"],
         },
       },
     },
@@ -765,7 +752,7 @@ function initScrollReveal() {
   );
 
   items.forEach((el, idx) => {
-    el.style.transitionDelay = `${Math.min((idx % 4) * 70, 210)}ms`;
+    el.style.transitionDelay = `${Math.min((idx % 4) * 60, 180)}ms`;
     io.observe(el);
   });
 }
@@ -776,6 +763,7 @@ function initScrollReveal() {
 const osKey = detectVisitorOs();
 initThemeToggle();
 initHeroStageSwitcher();
+initWorkflowShowcase();
 highlightDetectedOs(osKey);
 initRouterSimulator();
 initCopyButtons();

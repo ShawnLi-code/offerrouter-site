@@ -1,24 +1,30 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="light dark" />
+  <meta name="color-scheme" content="dark light" />
   <script>
-    try {
-      var savedScheme = localStorage.getItem("color-scheme");
-      if (savedScheme === "light" || savedScheme === "dark") {
-        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
-      }
-    } catch (e) {}
-    document.documentElement.classList.add("js-motion");
+    (function () {
+      var theme = "dark";
+      try {
+        var saved = localStorage.getItem("offerrouter-site-theme");
+        if (saved === "light" || saved === "dark") {
+          theme = saved;
+        }
+      } catch (e) {}
+      document.documentElement.dataset.theme = theme;
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.content = theme;
+      document.documentElement.classList.add("js-motion");
+    })();
   </script>
   <title>OfferRouter · 本地优先的 AI 选岗、真实企业背调与求职协同桌面应用</title>
-  <meta name="description" content="OfferRouter 是一款基于 Pure Rust + Tauri 2 的开源跨平台桌面应用，提供 9 大职业赛道冷启动、三路真实企业背调、纯模型单次打包分析、灵活通勤测算、Ego 低频拟人防风控与 100% 本地 SQLite 隐私存储。" />
+  <meta name="description" content="OfferRouter 是一款基于 Pure Rust + Tauri 2 的开源跨平台桌面应用，采用黑金曜石 × 香槟钛与暖铂双主题，提供 9 大职业赛道冷启动、三路真实企业背调、3 项 AI 并发解耦分析、高德官方通勤测算、Ego 低频拟人防风控与 100% 本地 SQLite 隐私存储。" />
   <meta property="og:title" content="OfferRouter · 把求职从海投，变成精准路由" />
-  <meta property="og:description" content="Pure Rust + Tauri 2 原生单文件桌面应用，零本地 HTTP 端口、零云端上传，支持 Windows / macOS / Linux。" />
+  <meta property="og:description" content="Pure Rust + Tauri 2 原生单文件桌面应用，黑金曜石 × 香槟钛高定工作台，零本地 HTTP 端口、零云端上传，支持 Windows / macOS / Linux。" />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="assets/images/workspace-light.webp" />
+  <meta property="og:image" content="assets/images/workspace-dark.webp" />
   <link rel="icon" type="image/png" href="assets/logo.png" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -30,6 +36,7 @@
       <a class="brand-mark" href="#top" aria-label="OfferRouter 首页">
         <img src="assets/logo.png" alt="" width="28" height="28" />
         <span>OfferRouter</span>
+        <span class="brand-badge" id="nav-version-badge">v1.1</span>
       </a>
 
       <nav class="site-nav" aria-label="主导航">
@@ -56,10 +63,11 @@
           type="button"
           class="theme-toggle"
           id="theme-toggle"
-          aria-label="切换浅色或深色外观"
+          aria-label="切换黑金曜石或暖铂浅色外观"
         >
-          <span class="theme-opt-dark" aria-hidden="true">深色</span>
-          <span class="theme-opt-light" aria-hidden="true">浅色</span>
+          <span class="theme-dot" aria-hidden="true"></span>
+          <span class="theme-opt-light" aria-hidden="true">暖铂浅色</span>
+          <span class="theme-opt-dark" aria-hidden="true">黑金曜石</span>
         </button>
 
         <a class="btn-primary header-cta" href="#download" id="header-download-cta">下载应用</a>
@@ -70,14 +78,31 @@
   <main id="main-content">
     <!-- HERO -->
     <section class="hero-section" id="top">
+      <div class="hero-swift-bg" aria-hidden="true">
+        <svg class="swift-watermark-svg" viewBox="0 0 220 185" fill="none" focusable="false">
+          <path d="M68 18C101 26 126 44 139 68C125 71 114 73 107 72C102 52 88 33 68 18Z" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round" />
+          <path d="M74 22C98 33 115 49 124 70" stroke="currentColor" stroke-width="0.95" stroke-opacity="0.6" stroke-linecap="round" />
+          <path d="M47 41C68 62 93 74 121 77C109 86 100 94 94 102C77 88 55 78 24 75C47 72 64 74 75 78C64 67 54 55 47 41Z" stroke="currentColor" stroke-width="1.05" stroke-linejoin="round" />
+          <path d="M48 153C77 124 106 96 138 71C152 60 167 59 179 68C183 70 188 71 193 71C184 74 177 78 171 84C157 98 144 111 124 124C99 140 73 149 48 153Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+          <path d="M107 127C126 113 143 97 156 80C162 74 169 72 176 73C167 82 159 95 148 107C136 119 122 125 107 127Z" stroke="currentColor" stroke-width="0.95" stroke-opacity="0.7" />
+          <path d="M150 107C142 134 117 157 81 170C101 153 114 137 120 121C131 117 141 113 150 107Z" stroke="currentColor" stroke-width="1.05" stroke-linejoin="round" />
+          <path d="M16 154C56 144 98 146 138 154C162 159 184 156 204 148" stroke="currentColor" stroke-width="0.95" stroke-opacity="0.55" stroke-linecap="round" />
+          <path d="M36 168C78 160 120 163 168 169" stroke="currentColor" stroke-width="0.85" stroke-opacity="0.4" stroke-linecap="round" />
+        </svg>
+      </div>
+
       <div class="shell hero-grid">
         <div class="hero-copy">
+          <div class="hero-eyebrow reveal-item">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span>Pure Rust + Tauri 2 · 黑金曜石 × 暖铂双主题</span>
+          </div>
           <h1 class="hero-title">
             <span class="mask-line"><span class="mask-inner">把求职从海投，</span></span>
             <span class="mask-line"><span class="mask-inner">变成精准路由。</span></span>
           </h1>
           <p class="hero-lead reveal-item">
-            OfferRouter 是面向全行业的 Pure Rust 与 Tauri 2 原生单文件桌面应用。内置 9 大职业赛道画像、三路真实企业背调、纯模型匹配与口语打招呼、灵活通勤测算与 Ego 低频拟人调度，所有简历与密钥仅存你的本地 SQLite 数据库，零端口监听，零云端上传。
+            OfferRouter 是面向全行业的 Pure Rust 与 Tauri 2 原生单文件桌面应用。全新升级「黑金曜石 × 香槟钛」高定工作台，内置 9 大职业赛道画像、三路真实企业背调、3 项 AI 能力独立并发（背调 / 深度分析 / 口语打招呼）、高德官方通勤引擎与 Ego 低频拟人调度，所有简历与密钥仅存本机 SQLite，零端口监听，零云端上传。
           </p>
           <div class="hero-actions reveal-item">
             <a
@@ -99,13 +124,13 @@
             </a>
           </div>
           <p class="hero-meta reveal-item" id="hero-release-meta">
-            支持 Windows x64、macOS（Apple Silicon / Intel）与 Linux · 安装包轻至 6.2 MB · MIT 开源协议
+            支持 Windows x64、macOS（Apple Silicon / Intel）与 Linux · 安装包轻至 6.0 MB · MIT 开源协议
           </p>
         </div>
 
         <dl class="hero-facts reveal-item" aria-label="关键技术规格">
           <div class="fact-item">
-            <dt class="fact-val">6.2 MB</dt>
+            <dt class="fact-val" id="fact-size-val">6.0 MB</dt>
             <dd class="fact-desc">纯 Rust 原生安装程序，零 Node.js 运行时</dd>
           </div>
           <div class="fact-item">
@@ -113,8 +138,8 @@
             <dd class="fact-desc">Tauri 进程内 IPC，不监听本地 HTTP</dd>
           </div>
           <div class="fact-item">
-            <dt class="fact-val">9 赛道</dt>
-            <dd class="fact-desc">首次 3 步冷启动，支持全行业自定义</dd>
+            <dt class="fact-val">3 路 AI 并发</dt>
+            <dd class="fact-desc">背调 / 分析 / 招呼语独立触发，互不阻塞</dd>
           </div>
           <div class="fact-item">
             <dt class="fact-val">100% 本地</dt>
@@ -126,27 +151,30 @@
       <div class="shell hero-stage-wrap">
         <figure class="hero-stage reveal-item" data-ui>
           <div class="stage-bar">
-            <span class="stage-caption">OfferRouter 实机工作台（虚构示例数据）</span>
+            <div class="stage-caption-group">
+              <span class="stage-pill">v1.1 实机界面</span>
+              <span class="stage-caption">OfferRouter 桌面工作台（100% 虚构示例数据）</span>
+            </div>
             <div class="stage-controls" role="group" aria-label="切换实机预览主题">
-              <button type="button" class="stage-switch is-active" data-stage-shot="light">浅色界面</button>
-              <button type="button" class="stage-switch" data-stage-shot="dark">深色界面</button>
+              <button type="button" class="stage-switch is-active" data-stage-shot="dark">黑金曜石</button>
+              <button type="button" class="stage-switch" data-stage-shot="light">暖铂浅色</button>
             </div>
           </div>
-          <div class="stage-media" id="hero-stage-media" data-active-shot="light">
-            <img
-              class="stage-img stage-img-light"
-              src="assets/images/workspace-light.webp"
-              alt="OfferRouter v1.1 浅色模式桌面工作台：午夜曜石雨燕新 Logo、巡检配置摘要胶囊、钴蓝薪资高亮列表与右侧 AI 深度匹配面板"
-              width="1440"
-              height="900"
-              fetchpriority="high"
-            />
+          <div class="stage-media" id="hero-stage-media" data-active-shot="dark">
             <img
               class="stage-img stage-img-dark"
               src="assets/images/workspace-dark.webp"
-              alt="OfferRouter v1.1 深色模式桌面工作台：午夜曜石暗色界面、清晰信息层级与 AI 定制打招呼面板"
+              alt="OfferRouter v1.1 黑金曜石 × 香槟钛桌面工作台：三层深曜石底色、香槟金薪资高亮、规则初筛与 AI 深度分析分卡及 3 条针对性追问"
               width="1440"
-              height="900"
+              height="860"
+              fetchpriority="high"
+            />
+            <img
+              class="stage-img stage-img-light"
+              src="assets/images/workspace-light.webp"
+              alt="OfferRouter v1.1 暖铂浅色桌面工作台：宣纸暖铂画布、纯白卡片、墨炭主按钮与哑光青铜点缀"
+              width="1440"
+              height="860"
               fetchpriority="low"
               loading="lazy"
             />
@@ -155,10 +183,11 @@
       </div>
     </section>
 
-    <!-- SECTION 1: LIVE INTERACTIVE RISK & MATCH ROUTER (THE LIVE THING) -->
+    <!-- SECTION 1: LIVE INTERACTIVE RISK & MATCH ROUTER -->
     <section class="band band-stone" id="router-demo" aria-labelledby="demo-heading">
       <div class="shell">
         <div class="section-intro">
+          <span class="section-kicker reveal-item">交互式背调路由器</span>
           <h2 id="demo-heading" class="reveal-item">同一批职位，按你的企业背调偏好实时路由</h2>
           <p class="section-lead reveal-item">
             不用下载软件，直接在这里切换职业赛道与 2 档企业背调偏好。看看 OfferRouter 如何在几毫秒内识别外包/培训雷区、拆解匹配依据，并写出不带模板味的口语化开场白。
@@ -187,7 +216,6 @@
 
           <div class="sim-workspace">
             <div class="sim-list-col" role="listbox" aria-label="模拟岗位路由列表" id="sim-job-list">
-              <!-- Populated by app.js; static fallback below -->
               <noscript>
                 <div class="sim-noscript">开启 JavaScript 后可实时切换企业背调偏好与 3 大赛道查看路由结果。</div>
               </noscript>
@@ -201,13 +229,14 @@
       </div>
     </section>
 
-    <!-- SECTION 2: CAPABILITIES WITH REAL CROPPED UI PLATES (ASYMMETRIC EDITORIAL) -->
+    <!-- SECTION 2: CAPABILITIES WITH REAL BLACK-GOLD UI PLATES -->
     <section class="band band-paper" id="capabilities" aria-labelledby="cap-heading">
       <div class="shell">
         <div class="section-intro">
+          <span class="section-kicker reveal-item">核心能力</span>
           <h2 id="cap-heading" class="reveal-item">把繁琐筛岗，做成安静顺手的工具</h2>
           <p class="section-lead reveal-item">
-            不搞噱头功能，每一项能力都针对求职时最耗精力的环节：筛掉不靠谱的岗位、算清真实匹配度、保护账号安全、管好全平台沟通。
+            不搞噱头功能，每一项能力都针对求职时最耗精力的环节：筛掉不靠谱的岗位、分离原始事实与 AI 洞察、保护账号安全、管好全平台沟通。
           </p>
         </div>
 
@@ -215,77 +244,178 @@
           <div class="editorial-text">
             <h3>三路真实企业背调与避雷预警</h3>
             <p>
-              告别模板化的泛泛点评。抓取阶段同步提取岗位福利与作息线索，一键联网聚合「工商参保 / 主营业务与盈利融资 / 双休福利与口碑」三路公开证据，由大模型提炼为 5 维结构化企业背调卡片（无公开证据明确标未知，严禁编造），并支持集团分公司归一化防撞车。
+              告别模板化点评，将「原始工商与 Boss 资料（0 Token）」与「AI 背调提炼报告」彻底分卡呈现。一键联网聚合工商参保、主营业务与融资现金流、双休福利与口碑三路公开证据，由模型提炼为 5 维结构化卡片（无证据明确标未知，绝不编造），独立执行不覆盖岗位评分与招呼语。
             </p>
             <dl class="plain-specs">
               <div>
-                <dt>通用企业背调（推荐）</dt>
-                <dd>聚焦主营业务、现金流/融资、团队规模、双休福利与外包/驻场/裁员负面预警。</dd>
+                <dt>避雷提示置顶 + 五大权威直查</dt>
+                <dd>外包、驻场、阶段性冲刺与裁员预警一眼高亮，并保留爱企查、天眼查、企查查、脉脉、知乎一键直达核验。</dd>
               </div>
               <div>
-                <dt>大厂与稳健优先</dt>
-                <dd>突出规范融资与中大规模自研团队，同时保留爱企查、天眼查、企查查、脉脉、知乎一键直达核验。</dd>
+                <dt>通用背调 / 稳健优先双偏好</dt>
+                <dd>自由切换常规自研核验与中大型规范融资企业优先，按集团分公司归一化防重复投递。</dd>
               </div>
               <div>
                 <dt>按公司 7 天本地缓存</dt>
-                <dd>同公司多岗位复用已核验背调结果，不重复消耗检索额度与模型 Token。</dd>
+                <dd>同公司多岗位自动复用已核验背调报告，不重复消耗检索额度与模型 Token。</dd>
               </div>
             </dl>
           </div>
           <figure class="editorial-plate" data-ui>
             <img
               src="assets/images/detail-triage-list.webp"
-              alt="OfferRouter v1.1 结构化企业背调卡片：顶部避雷警示条、全宽主营业务、盈利融资、团队规模、双休福利与五大权威外链"
-              width="753"
-              height="775"
+              alt="OfferRouter v1.1 黑金曜石企业背调卡片：五大权威外链、AI 避雷提示、主营业务、盈利融资、团队参保与双休福利五维提炼"
+              width="736"
+              height="729"
               loading="lazy"
             />
-            <figcaption>结构化企业背调卡片：避雷预警置顶、五维清晰分层，五大权威查证源一键直达</figcaption>
+            <figcaption>独立 AI 背调提炼报告：避雷预警置顶、五维清晰分层，五大权威查证源一键直达</figcaption>
           </figure>
         </div>
 
         <div class="editorial-split editorial-split-reverse reveal-item">
           <div class="editorial-text">
-            <h3>纯模型单次打包分析、口语打招呼与图片简历</h3>
+            <h3>3 项 AI 并发解耦、口语打招呼与极速通勤</h3>
             <p>
-              配置模型后，单次请求即可基于固定 Rubric 量表与真实简历产出语义匹配分、一句话契合依据、无 AI 味自然开场白与针对性 HR 追问（内置事实锁防虚构）。未配置模型时彻底拒绝系统套话，可直接使用本地规则匹配与最多 3 条个人常用语。
+              「企业背调」「AI 深度分析」「AI 定制招呼语」彻底解耦、点什么只跑什么且支持异步并发，进度与回执收敛在各自卡片内互不阻塞。固定 Rubric 量表保留初筛差值对照并产出 3 条针对性 HR 追问，口语招呼语内置事实防编造校验与一键撤回上一版。
             </p>
             <dl class="plain-specs">
               <div>
-                <dt>8+ 主流模型预设与实时拉取</dt>
-                <dd>支持 DeepSeek、硅基流动、智谱、通义千问、Kimi、OpenAI 与本地 Ollama，一键拉取可用模型并适配思考型模型。</dd>
+                <dt>8+ 主流模型预设与思考型适配</dt>
+                <dd>支持 DeepSeek、硅基流动、智谱、通义千问、Kimi、OpenAI 与本地 Ollama；未配模型时彻底零系统套话。</dd>
               </div>
               <div>
-                <dt>PDF 一键转高清长图 + 灵活通勤</dt>
-                <dd>支持文字加高清图片简历直发，并可按公交地铁 / 骑行 / 驾车动态测算全国城市通勤耗时。</dd>
+                <dt>纯 Rust 高德官方通勤引擎</dt>
+                <dd>选填个人免费高德 Web 服务 Key（每日 5,000 次免费）即可 0.3 秒直出公交/骑行/驾车耗时，零配置也能一键看高德/百度路线。</dd>
               </div>
               <div>
-                <dt>定时回复同步与拟人防风控</dt>
-                <dd>复用 Ego Lite 登录态，支持自定义时段低频定时同步 HR 回复，遇滑块自动移交人工并熔断。</dd>
+                <dt>高清图片简历一键直发 + 定时防风控</dt>
+                <dd>支持文字加高清长图简历直接发出，复用 Ego Lite 登录态低频拟人调度，遇滑块立刻移交人工并熔断。</dd>
               </div>
             </dl>
           </div>
           <figure class="editorial-plate" data-ui>
             <img
               src="assets/images/detail-match-inspector.webp"
-              alt="OfferRouter v1.1 AI 深度匹配与口语打招呼面板：语义评分、匹配依据、真人感开场白与针对性追问"
-              width="753"
-              height="775"
+              alt="OfferRouter v1.1 黑金曜石 AI 深度分析与打招呼面板：94分与较初筛差值、3 条针对性追问、AI 定制真人感招呼语与附图片简历一键发送"
+              width="736"
+              height="695"
               loading="lazy"
             />
-            <figcaption>右侧工作区实时呈现 AI 深度评分、真人感开场白、个人常用语与针对性 HR 追问</figcaption>
+            <figcaption>规则初筛与 AI 深度分析分卡对照：同屏呈现较初筛差值、3 条针对性追问与附图片简历一键打招呼</figcaption>
           </figure>
+        </div>
+
+        <!-- FULL WORKFLOW MULTI-VIEW SHOWCASE -->
+        <div class="workflow-showcase reveal-item" data-ui>
+          <div class="workflow-head">
+            <div>
+              <h3>从多平台跟进、图片简历到每日巡检留存，全流程闭环</h3>
+              <p>切换下方视图，实机预览 OfferRouter v1.1 黑金曜石工作台的沟通台账、在线简历长图与巡检留存漏斗。</p>
+            </div>
+            <div class="segmented workflow-tabs" role="tablist" aria-label="切换工作台核心视图">
+              <button
+                type="button"
+                class="seg-btn is-active"
+                role="tab"
+                id="wf-tab-deliveries"
+                aria-selected="true"
+                aria-controls="wf-panel-deliveries"
+                data-wf-view="deliveries"
+              >
+                沟通跟进台账
+              </button>
+              <button
+                type="button"
+                class="seg-btn"
+                role="tab"
+                id="wf-tab-resumes"
+                aria-selected="false"
+                aria-controls="wf-panel-resumes"
+                data-wf-view="resumes"
+              >
+                我的简历与长图
+              </button>
+              <button
+                type="button"
+                class="seg-btn"
+                role="tab"
+                id="wf-tab-funnel"
+                aria-selected="false"
+                aria-controls="wf-panel-funnel"
+                data-wf-view="funnel"
+              >
+                巡检记录与留存
+              </button>
+            </div>
+          </div>
+
+          <div class="workflow-stage" id="workflow-stage" data-active-view="deliveries">
+            <figure
+              class="workflow-panel is-active"
+              id="wf-panel-deliveries"
+              role="tabpanel"
+              aria-labelledby="wf-tab-deliveries"
+              data-wf-panel="deliveries"
+            >
+              <img
+                src="assets/images/view-deliveries.webp"
+                alt="OfferRouter v1.1 黑金曜石沟通跟进台账：Boss、智联、51job、牛客与 163 邮箱多平台同步状态及防重复沟通记录"
+                width="1440"
+                height="860"
+                loading="lazy"
+              />
+              <figcaption>多平台沟通跟进台账：统一归集 Boss / 智联 / 51job / 牛客 / 163 邮箱投递状态与未读回复，内置跨平台公司防重复拦截</figcaption>
+            </figure>
+
+            <figure
+              class="workflow-panel"
+              id="wf-panel-resumes"
+              role="tabpanel"
+              aria-labelledby="wf-tab-resumes"
+              data-wf-panel="resumes"
+              hidden
+            >
+              <img
+                src="assets/images/view-resumes.webp"
+                alt="OfferRouter v1.1 黑金曜石我的简历界面：在线结构化简历编辑、一键重算岗位匹配分与右侧高清图片简历预览"
+                width="1440"
+                height="860"
+                loading="lazy"
+              />
+              <figcaption>在线简历与高清图片简历：支持从 Boss 同步或手动维护，PDF / 在线简历一键转高清长图，打招呼时直发 HR 手机端即点即看</figcaption>
+            </figure>
+
+            <figure
+              class="workflow-panel"
+              id="wf-panel-funnel"
+              role="tabpanel"
+              aria-labelledby="wf-tab-funnel"
+              data-wf-panel="funnel"
+              hidden
+            >
+              <img
+                src="assets/images/view-funnel.webp"
+                alt="OfferRouter v1.1 黑金曜石巡检记录与留存漏斗：每日扫描数量、新增岗位、精选留存与拦截杂岗统计"
+                width="1440"
+                height="860"
+                loading="lazy"
+              />
+              <figcaption>巡检记录与留存漏斗：每日定时巡检批次、扫描数、杂岗拦截与精选留存全程留痕，透明掌握求职转化节奏</figcaption>
+            </figure>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 3: LOCAL-FIRST PRIVACY & CLI WORKFLOW (DEEP CONTRAST CHAPTER) -->
+    <!-- SECTION 3: LOCAL-FIRST PRIVACY & CLI WORKFLOW (DEEP OBSIDIAN CHAPTER) -->
     <section class="band band-ink" id="privacy" aria-labelledby="privacy-heading">
       <div class="shell">
         <div class="section-intro">
+          <span class="section-kicker section-kicker-ink reveal-item">零上传本地架构</span>
           <h2 id="privacy-heading" class="reveal-item">纯 Rust 单文件，零端口不上传</h2>
           <p class="section-lead reveal-item">
-            求职简历、沟通记录和大模型密钥都是高度敏感的个人数据。OfferRouter v1.0 彻底移除 Node.js 运行时与本地 HTTP 端口，前后端仅在操作系统进程内通过 Tauri IPC 对话。
+            求职简历、沟通记录和大模型密钥都是高度敏感的个人数据。OfferRouter 自 v1.0 起彻底移除 Node.js 运行时与本地 HTTP 端口，前后端仅在操作系统进程内通过 Tauri IPC 对话。
           </p>
         </div>
 
@@ -294,13 +424,13 @@
             <div class="arch-step">
               <span class="arch-role">原生界面层</span>
               <strong>Tauri 2 Native WebView</strong>
-              <p>系统自带渲染内核，安装包轻至 6.4 MB</p>
+              <p>系统自带渲染内核，安装包轻至 6.0 MB，内置黑金 / 暖铂 / 曜石三主题</p>
             </div>
             <span class="arch-connector" aria-hidden="true">IPC →</span>
             <div class="arch-step">
               <span class="arch-role">核心计算层</span>
               <strong>Pure Rust Engine</strong>
-              <p>语义匹配、真实企业背调、灵活通勤与多平台归档</p>
+              <p>语义匹配、三路企业背调、高德通勤与多平台归档</p>
             </div>
             <span class="arch-connector" aria-hidden="true">SQLite →</span>
             <div class="arch-step">
@@ -340,21 +470,22 @@
           <figure class="dark-plate" data-ui>
             <img
               src="assets/images/detail-dark-workbench.webp"
-              alt="OfferRouter v1.1 深色模式工作台：巡检配置抽屉展开与结构化企业背调全景"
+              alt="OfferRouter v1.1.10 黑金曜石工作台巡检配置抽屉展开：已选关键词勾选计数、5 列等宽采集参数网格与按此配置开始巡检主按钮"
               width="1440"
-              height="900"
+              height="860"
               loading="lazy"
             />
-            <figcaption>深色工作台一目了然：巡检配置与列表筛选职责分离，支持深浅主题无缝切换</figcaption>
+            <figcaption>v1.1.10 极简巡检配置抽屉：上下结构关键词勾选与 5 列等宽采集参数清晰归位，与右侧列表筛选彻底分离</figcaption>
           </figure>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 4: MULTI-PLATFORM MATRIX & ROADMAP (RECOGNITION TABLE) -->
+    <!-- SECTION 4: MULTI-PLATFORM MATRIX & ROADMAP -->
     <section class="band band-paper" id="roadmap" aria-labelledby="roadmap-heading">
       <div class="shell">
         <div class="section-intro">
+          <span class="section-kicker reveal-item">渠道覆盖</span>
           <h2 id="roadmap-heading" class="reveal-item">多平台适配与演进路线</h2>
           <p class="section-lead reveal-item">
             以 Boss 直聘完整闭环为起点，逐步将主流招聘渠道与邮箱 ATS 进展统一收口到同一份本地求职漏斗中。
@@ -374,7 +505,7 @@
               <tr>
                 <td><strong>Boss 直聘</strong></td>
                 <td><span class="status-tag status-live">正式支持</span></td>
-                <td>全行业巡检抓取、纯模型单次深度匹配、三路真实企业背调、单/批量拟人打招呼、高清图片简历发送、定时同步回复与 AI 助聊。</td>
+                <td>全行业巡检抓取、3 项 AI 独立并发分析、三路真实企业背调、高德官方通勤测算、单/批量拟人打招呼、高清图片简历直发、定时同步回复与连续沟通 AI 助聊。</td>
               </tr>
               <tr>
                 <td><strong>智联招聘</strong></td>
@@ -411,6 +542,7 @@
     <section class="band band-stone" id="download" aria-labelledby="download-heading">
       <div class="shell">
         <div class="section-intro">
+          <span class="section-kicker reveal-item">开源发行版</span>
           <h2 id="download-heading" class="reveal-item">三端原生下载，开箱即用</h2>
           <p class="section-lead reveal-item" id="download-version-lead">
             所有发行包均由 GitHub Actions 从公开源码自动编译构建，当前最新版本持续与 GitHub Releases 同步。运行前请在本机准备好 Ego Lite 浏览器（未安装也可先体验离线模式）。
@@ -420,12 +552,15 @@
         <div class="download-layout reveal-item">
           <div class="dl-featured" data-os-card="windows">
             <div class="dl-featured-body">
-              <h3>Windows (x64)</h3>
-              <p>提供轻量级标准安装程序、MSI 与单文件便携版，静态内置 SQLite 引擎，双击即用，并支持软件内一键热更新。</p>
+              <div class="dl-card-head">
+                <h3>Windows (x64)</h3>
+                <span class="dl-os-badge">当前系统推荐</span>
+              </div>
+              <p>提供轻量级标准安装程序、MSI 与单文件便携版，静态内置 SQLite 引擎，双击即用，并支持软件内一键热更新与真实更新日志预览。</p>
               <ul class="dl-spec-list">
-                <li>标准安装程序：<code data-spec-name="win-setup">OfferRouter_*_x64-setup.exe</code><span data-spec-size="win-setup">（约 6.5 MB）</span></li>
+                <li>标准安装程序：<code data-spec-name="win-setup">OfferRouter_*_x64-setup.exe</code><span data-spec-size="win-setup">（约 6.0 MB）</span></li>
                 <li>便携单文件：<code data-spec-name="win-portable">OfferRouter-portable-x64.exe</code><span data-spec-size="win-portable">（免安装）</span></li>
-                <li>企业部署包：<code data-spec-name="win-msi">OfferRouter_*_x64_en-US.msi</code><span data-spec-size="win-msi">（约 9.2 MB）</span></li>
+                <li>企业部署包：<code data-spec-name="win-msi">OfferRouter_*_x64_en-US.msi</code><span data-spec-size="win-msi">（约 8.9 MB）</span></li>
               </ul>
             </div>
             <div class="dl-links">
@@ -437,7 +572,10 @@
           <div class="dl-others">
             <div class="dl-row" data-os-card="macos">
               <div>
-                <h3>macOS</h3>
+                <div class="dl-card-head">
+                  <h3>macOS</h3>
+                  <span class="dl-os-badge">当前系统推荐</span>
+                </div>
                 <p>原生适配 Apple Silicon（M1–M4）与 Intel 芯片。</p>
               </div>
               <div class="dl-links">
@@ -448,7 +586,10 @@
 
             <div class="dl-row" data-os-card="linux">
               <div>
-                <h3>Linux (x64)</h3>
+                <div class="dl-card-head">
+                  <h3>Linux (x64)</h3>
+                  <span class="dl-os-badge">当前系统推荐</span>
+                </div>
                 <p>提供 Debian/Ubuntu .deb、全发行版 AppImage 与独立命令行二进制。</p>
               </div>
               <div class="dl-links">
@@ -460,7 +601,7 @@
         </div>
 
         <div class="install-tips reveal-item">
-          <div class="code-panel code-panel-light">
+          <div class="code-panel code-panel-surface">
             <div class="code-head">
               <span>macOS 首次打开放行命令（拖入应用程序后执行一次）</span>
               <button type="button" class="copy-btn" data-copy-target="mac-fix-cmd">复制</button>
@@ -468,7 +609,7 @@
             <pre><code id="mac-fix-cmd">xattr -cr /Applications/OfferRouter.app</code></pre>
           </div>
 
-          <div class="code-panel code-panel-light">
+          <div class="code-panel code-panel-surface">
             <div class="code-head">
               <span>Linux AppImage 赋予执行权限并启动</span>
               <button type="button" class="copy-btn" data-copy-target="linux-fix-cmd">复制</button>
@@ -483,9 +624,10 @@
     <section class="band band-paper" id="faq" aria-labelledby="faq-heading">
       <div class="shell faq-layout">
         <div class="faq-head">
+          <span class="section-kicker reveal-item">FAQ</span>
           <h2 id="faq-heading" class="reveal-item">常见问题</h2>
           <p class="section-lead reveal-item">
-            关于费用、隐私、风控安全与模型配置，这里有直接坦诚的回答。
+            关于费用、隐私、风控安全、主题外观与模型配置，这里有直接坦诚的回答。
           </p>
           <button
             type="button"
@@ -502,21 +644,21 @@
           <details open>
             <summary>OfferRouter 是否完全免费开源？</summary>
             <div class="details-body">
-              <p>是的。项目基于 MIT 协议在 GitHub 完全开源，三端安装包免费下载，没有任何付费墙、会员订阅或功能阉割。如果你开启可选的大模型助聊功能，只需要填写你自己的 API Key 或接入本地 Ollama 模型。</p>
+              <p>是的。项目基于 MIT 协议在 GitHub 完全开源，三端安装包免费下载，没有任何付费墙、会员订阅或功能阉割。如果你开启可选的大模型分析与助聊功能，只需要填写你自己的 API Key 或接入本地 Ollama 模型。</p>
             </div>
           </details>
 
           <details>
             <summary>没有大模型 API Key 能不能正常使用？</summary>
             <div class="details-body">
-              <p>完全可以。岗位巡检、9 大职业赛道规则过滤、本地能力打分、基础企业背调线索、最多 3 条个人常用语（零系统套话）、高清图片简历发送和多平台台账管理全部在本地 Rust 引擎内离线运行；配置任意 OpenAI 兼容模型后，可进一步解锁 AI 单次深度匹配、结构化企业背调提炼与高情商回复建议。</p>
+              <p>完全可以。岗位巡检、9 大职业赛道规则过滤、本地初筛打分、0 Token 原始工商与 Boss 资料抓取、高德/百度路线直达、最多 3 条个人常用语（零系统套话）、高清图片简历发送和多平台台账管理全部在本地 Rust 引擎内离线运行；配置任意 OpenAI 兼容模型后，可进一步解锁 3 项独立并发 AI 能力（深度分析 / 企业背调提炼 / 真人感开场白与助聊）。</p>
             </div>
           </details>
 
           <details>
             <summary>我的简历、岗位记录和 API Key 会上传到服务器吗？</summary>
             <div class="details-body">
-              <p>不会。OfferRouter 没有后端采集服务器，也不收集遥测统计。所有数据仅写入你的本机 SQLite 数据库（Windows 默认位于本地应用数据目录 <code>OfferRouter/data/router.db</code>）。只有在你主动点击 AI 评估或回复建议时，才会向你配置的 LLM 接口发送当前岗位上下文。</p>
+              <p>不会。OfferRouter 没有后端采集服务器，也不收集遥测统计。所有数据仅写入你的本机 SQLite 数据库（Windows 默认位于本地应用数据目录 <code>OfferRouter/data/router.db</code>）。只有在你主动点击 AI 评估、企业背调提炼或回复建议时，才会向你配置的 LLM 接口发送当前岗位上下文。</p>
             </div>
           </details>
 
@@ -535,9 +677,9 @@
           </details>
 
           <details>
-            <summary>可以从旧版 0.7.x 无损升级到 v1.x 最新版吗？</summary>
+            <summary>可以从旧版 0.7.x 或 1.0.x 无损升级到 v1.1 最新版吗？</summary>
             <div class="details-body">
-              <p>可以。v1.0 起的纯 Rust 引擎完整向下兼容旧版 <code>router.db</code> 与 <code>resume-assets/meta.json</code>。大版本升级前建议顺手备份一次本地 <code>data/</code> 目录，升级后全部历史岗位、收藏、黑名单、简历与投递记录会自动保留。</p>
+              <p>可以。v1.x 纯 Rust 引擎完整向下兼容历史 <code>router.db</code> 与 <code>resume-assets/meta.json</code>，并支持黑金曜石 / 暖铂浅色 / 曜石三套高定主题随时切换。大版本升级前建议顺手备份一次本地 <code>data/</code> 目录，升级后全部历史岗位、收藏、黑名单、简历与投递记录会自动保留。</p>
             </div>
           </details>
         </div>
