@@ -331,20 +331,29 @@ a {
   color: var(--accent-strong);
 }
 
-.star-link {
+.star-link,
+.lang-switch {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   padding: 6px 11px;
+  font-size: var(--size-small);
+  font-weight: 500;
+  min-height: 37px; /* label hides on mobile; keep the pill level with its neighbours */
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-line);
   background: var(--bg-sheet);
   color: var(--ink-muted);
   transition: border-color 0.16s ease, color 0.16s ease;
 }
-.star-link:hover {
+.star-link:hover,
+.lang-switch:hover {
   border-color: var(--border-strong);
   color: var(--ink-full);
+}
+.lang-switch svg {
+  display: block;
+  flex-shrink: 0;
 }
 .star-count {
   font-variant-numeric: tabular-nums;
@@ -1729,6 +1738,7 @@ h1, h2, h3 {
   }
   .brand-badge,
   .star-link,
+  .lang-switch span,
   .header-cta {
     display: none;
   }
