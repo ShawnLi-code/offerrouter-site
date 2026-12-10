@@ -12,6 +12,64 @@ const REPO = "ShawnLi-code/OfferRouter";
 const RELEASES_FALLBACK = `https://github.com/${REPO}/releases/latest`;
 const THEME_STORAGE_KEY = "offerrouter-site-theme";
 
+/* Bilingual copy for the strings app.js injects into the DOM. */
+const IS_EN = document.documentElement.lang === "en";
+const UI = IS_EN
+  ? {
+      themeDark: "Obsidian Black theme is active. Click to switch to Warm Platinum",
+      themeLight: "Warm Platinum theme is active. Click to switch to Obsidian Black",
+      osDownload: {
+        windows: "Download for Windows",
+        macos: "Download for macOS",
+        linux: "Download for Linux",
+      },
+      downloadLatest: "Download the latest desktop app",
+      heroMeta: (mb) =>
+        `Windows x64, macOS (Apple Silicon / Intel) and Linux · installers from ${mb} · MIT licensed`,
+      winSetupCta: (mb) => `Download installer (.exe · ${mb})`,
+      specSize: (mb, portable) => `(about ${mb}${portable ? ", no install" : ""})`,
+      heroOsCta: (osName, tag) =>
+        tag ? `Download ${osName} (${tag})` : `Download ${osName} latest`,
+      downloadLead: (tag) =>
+        `Every release is built automatically from public source by GitHub Actions; the latest version is ${tag}. Have an Ego Lite browser ready on your machine before running (you can also try offline mode without it).`,
+      closeCta: (tag) => `Download ${tag} on GitHub Releases`,
+      copied: "Copied",
+      copyFailed: "Copy manually",
+      matchChip: (score, risk, advice) => `Match ${score} · Risk ${risk} · ${advice}`,
+      metricMatch: "Match score",
+      metricRisk: "Risk score",
+      metricAdvice: "Routing advice",
+      evidenceTitle: "Due diligence and routing evidence",
+      skillsTitle: (skills) => `Matched core skills: ${skills}`,
+    }
+  : {
+      themeDark: "当前为黑金曜石主题，点击切换为暖铂浅色",
+      themeLight: "当前为暖铂浅色主题，点击切换为黑金曜石",
+      osDownload: {
+        windows: "下载 Windows 最新版",
+        macos: "下载 macOS 最新版",
+        linux: "下载 Linux 最新版",
+      },
+      downloadLatest: "下载最新桌面版",
+      heroMeta: (mb) =>
+        `支持 Windows x64、macOS（Apple Silicon / Intel）与 Linux · 安装包轻至 ${mb} · MIT 开源协议`,
+      winSetupCta: (mb) => `下载安装包 (.exe · ${mb})`,
+      specSize: (mb, portable) => `（${mb}${portable ? "，免安装" : ""}）`,
+      heroOsCta: (osName, tag) =>
+        tag ? `下载 ${osName} 版 (${tag})` : `下载 ${osName} 最新版`,
+      downloadLead: (tag) =>
+        `所有发行包均由 GitHub Actions 从公开源码自动编译构建，当前最新版本 ${tag}。运行前请在本机准备好 Ego Lite 浏览器（未安装也可先体验离线模式）。`,
+      closeCta: (tag) => `前往 GitHub Releases 下载 ${tag}`,
+      copied: "已复制",
+      copyFailed: "请手动复制",
+      matchChip: (score, risk, advice) => `匹配 ${score} 分 · 风险 ${risk} · ${advice}`,
+      metricMatch: "综合匹配分",
+      metricRisk: "背调预警分",
+      metricAdvice: "路由建议",
+      evidenceTitle: "当前企业背调与路由依据",
+      skillsTitle: (skills) => `命中核心能力：${skills}`,
+    };
+
 /* --------------------------------------------------------------------------
    1. Theme Toggle: Black-Gold Obsidian (default "dark") <-> Warm Platinum ("light")
    -------------------------------------------------------------------------- */
@@ -29,9 +87,7 @@ function initThemeToggle() {
     meta.content = normalized;
     btn.setAttribute(
       "aria-label",
-      normalized === "dark"
-        ? "当前为黑金曜石主题，点击切换为暖铂浅色"
-        : "当前为暖铂浅色主题，点击切换为黑金曜石"
+      normalized === "dark" ? UI.themeDark : UI.themeLight
     );
     if (persist) {
       try {
@@ -131,12 +187,7 @@ function highlightDetectedOs(osKey) {
   });
   const heroBtn = document.getElementById("hero-os-download");
   if (!heroBtn) return;
-  const labels = {
-    windows: "下载 Windows 最新版",
-    macos: "下载 macOS 最新版",
-    linux: "下载 Linux 最新版",
-  };
-  heroBtn.textContent = labels[osKey] || "下载最新桌面版";
+  heroBtn.textContent = UI.osDownload[osKey] || UI.downloadLatest;
 }
 
 function compareSemverTag(a = "0.0.0", b = "0.0.0") {
@@ -194,7 +245,7 @@ function applyReleasePayload(payload, osKey) {
     if (factSize) factSize.textContent = mb;
     const heroMeta = document.getElementById("hero-release-meta");
     if (heroMeta) {
-      heroMeta.textContent = `支持 Windows x64、macOS（Apple Silicon / Intel）与 Linux · 安装包轻至 ${mb} · MIT 开源协议`;
+      heroMeta.textContent = UI.heroMeta(mb);
     }
   }
 
@@ -202,7 +253,7 @@ function applyReleasePayload(payload, osKey) {
     const item = matched[a.dataset.assetKey];
     a.href = item?.url || item?.browser_download_url || fallbackUrl;
     if (a.dataset.assetKey === "win-setup" && item?.size) {
-      a.textContent = `下载安装包 (.exe · ${formatSizeMb(item.size)})`;
+      a.textContent = UI.winSetupCta(formatSizeMb(item.size));
     }
   });
 
@@ -214,8 +265,10 @@ function applyReleasePayload(payload, osKey) {
   document.querySelectorAll("[data-spec-size]").forEach((el) => {
     const item = matched[el.dataset.specSize];
     if (item?.size) {
-      const suffix = el.dataset.specSize === "win-portable" ? "，免安装" : "";
-      el.textContent = `（${formatSizeMb(item.size)}${suffix}）`;
+      el.textContent = UI.specSize(
+        formatSizeMb(item.size),
+        el.dataset.specSize === "win-portable"
+      );
     }
   });
 
@@ -229,18 +282,18 @@ function applyReleasePayload(payload, osKey) {
           : matched["win-setup"];
     const osName = osKey === "macos" ? "macOS" : osKey === "linux" ? "Linux" : "Windows";
     heroBtn.href = osItem?.url || osItem?.browser_download_url || fallbackUrl;
-    heroBtn.textContent = tag ? `下载 ${osName} 版 (${tag})` : `下载 ${osName} 最新版`;
+    heroBtn.textContent = UI.heroOsCta(osName, tag);
   }
 
   const lead = document.getElementById("download-version-lead");
   if (lead && tag) {
-    lead.textContent = `所有发行包均由 GitHub Actions 从公开源码自动编译构建，当前最新版本 ${tag}。运行前请在本机准备好 Ego Lite 浏览器（未安装也可先体验离线模式）。`;
+    lead.textContent = UI.downloadLead(tag);
   }
 
   const closeCta = document.getElementById("close-release-cta");
   if (closeCta) {
     closeCta.href = fallbackUrl;
-    if (tag) closeCta.textContent = `前往 GitHub Releases 下载 ${tag}`;
+    if (tag) closeCta.textContent = UI.closeCta(tag);
   }
 }
 
@@ -553,6 +606,242 @@ const SIM_DATA = {
   ],
 };
 
+const SIM_DATA_EN = {
+  ai_algo: [
+    {
+      id: "ai-1",
+      title: "AI Agent Application Engineer",
+      company: "Qingyu Cloud Data (sample)",
+      meta: "Shanghai · Xuhui · Series C · 500-999 staff · hiring manager",
+      salary: "¥28-42K · 15 mo",
+      matchScore: 94,
+      advice: "Recommended",
+      skills: ["LLM Agents", "Hybrid RAG", "Python / Rust", "Eval loops"],
+      greeting: "Hi, I saw you're hiring for AI Agent application engineering. For the past two years I've focused on enterprise knowledge-base RAG architecture and multi-tool agent orchestration, and I'm comfortable with retrieval recall and bad-case evaluation loops. Could I send over my resume to talk about where the role is headed?",
+      modes: {
+        balanced: {
+          zone: "GREEN",
+          label: "Green · apply directly",
+          riskScore: 10,
+          evidence: ["Posted by the engineering lead, no outsourcing or paid-training signals", "Series C team of 500-999, registry and social-insurance data match the listing", "JD lines up closely with the candidate's agent / RAG experience"],
+        },
+        big_tech: {
+          zone: "GREEN",
+          label: "Green · stability first",
+          riskScore: 8,
+          evidence: ["Series C, mid-to-large, well-funded company — a positive in stability mode", "Core R&D role with no on-site placement or staffing-agency markers", "Tech stack and salary band both hit the target"],
+        },
+      },
+    },
+    {
+      id: "ai-2",
+      title: "LLM Engineering Productivity & Evaluation Engineer",
+      company: "Qiming Cloud Motion (sample)",
+      meta: "Shanghai · Xuhui · Publicly listed · 1,000-9,999 staff · HRBP",
+      salary: "¥24-36K · 15 mo",
+      matchScore: 88,
+      advice: "Strong match",
+      skills: ["Model eval sets", "Hallucination detection", "Prompt tuning", "Docker"],
+      greeting: "Hi, I'm reaching out about the LLM evaluation platform role. I've built offline and online RAG evaluation sets and bad-case feedback tooling, and I use Python and engineering automation heavily day to day. Would you be open to a quick look at my resume and a chat about the actual business scenarios?",
+      modes: {
+        balanced: {
+          zone: "GREEN",
+          label: "Green · apply directly",
+          riskScore: 14,
+          evidence: ["Listed company with an HRBP contact, shown neutrally in general mode — no outsourcing signals", "Clear responsibilities, no vague promises or training-funnel markers", "Evaluation and engineering productivity are a solid fit"],
+        },
+        big_tech: {
+          zone: "GREEN",
+          label: "Green · big tech preferred",
+          riskScore: 5,
+          evidence: ["Listed company with 1,000+ staff, earns the big-tech stability bonus", "Stable business line with a properly structured engineering team", "Recommended as a priority in the stability tier"],
+        },
+      },
+    },
+    {
+      id: "ai-3",
+      title: "LLM On-site Developer (client project team)",
+      company: "Yuanfan Software Outsourcing (sample)",
+      meta: "Shanghai · Pudong · no funding · on-site outsourcing · recruiter",
+      salary: "¥18-24K",
+      matchScore: 64,
+      advice: "Weak match",
+      skills: ["Python APIs", "On-site integration"],
+      greeting: "Hi, I see this role is described as an on-site project team. Before going further, could you confirm who the employment contract is with and what day-to-day working arrangements look like? Happy to exchange resumes after that.",
+      modes: {
+        balanced: {
+          zone: "RED",
+          label: "Red · outsourcing alert",
+          riskScore: 86,
+          evidence: ["The JD explicitly mentions \"on-site outsourcing\" and staffing services", "Contracting entity differs from the actual employer; the listing carries an outsourcing badge", "Salary sits at the bottom of the target range — think carefully before applying"],
+        },
+        big_tech: {
+          zone: "RED",
+          label: "Red · outsourcing blocked",
+          riskScore: 90,
+          evidence: ["Non-product entity plus on-site outsourcing trips a high-risk alert in stability mode", "No funding information and a limited career path", "Skipped by default in batch selection, with one-click blocking"],
+        },
+      },
+    },
+  ],
+  qa_ai: [
+    {
+      id: "qa-1",
+      title: "AI Application & Voice Evaluation Engineer",
+      company: "Shengyu Intelligent Tech (sample)",
+      meta: "Guangzhou · Tianhe · Series B · 100-499 staff · QA lead",
+      salary: "¥16-24K · 14 mo",
+      matchScore: 93,
+      advice: "Recommended",
+      skills: ["LLM evaluation", "Voice interaction", "Python / Pytest", "API automation"],
+      greeting: "Hi, I saw the opening for AI application and voice-interaction evaluation. I mostly work on LLM Q&A quality assessment, bad-case attribution and Python API automation, and I'm familiar with dialogue-quality metrics and regression scripts. Could I send my resume over?",
+      modes: {
+        balanced: {
+          zone: "GREEN",
+          label: "Green · apply directly",
+          riskScore: 9,
+          evidence: ["Matches the \"voice / AI evaluation\" smart tag", "Series B team of 100-499, posted directly by the QA lead", "No outsourcing, training or vague-promise signals — apply first"],
+        },
+        big_tech: {
+          zone: "YELLOW",
+          label: "Yellow · check scale",
+          riskScore: 32,
+          evidence: ["Series B mid-size team: great technical fit, but below the 1,000+ listed-company bar", "Stability mode flags cash flow and team stability for review", "Ask about core-product commercialisation in the interview"],
+        },
+      },
+    },
+    {
+      id: "qa-2",
+      title: "Software QA Engineer (core financial systems)",
+      company: "Huaxin Financial Tech (sample)",
+      meta: "Shenzhen · Futian · Publicly listed · 1,000-9,999 staff · HRBP",
+      salary: "¥18-24K",
+      matchScore: 79,
+      advice: "Strong match",
+      skills: ["Functional testing", "API testing", "SQL validation", "Defect management"],
+      greeting: "Hi, I'm interested in the financial-systems QA role. I have full functional regression, API automation and database-validation experience. Could you tell me whether this is an in-house headcount or a project on-site role? Happy to send my resume either way.",
+      modes: {
+        balanced: {
+          zone: "YELLOW",
+          label: "Yellow · verify details",
+          riskScore: 44,
+          evidence: ["Core financial systems usually come with strict compliance audits and schedule pressure", "No outsourcing wording, but confirm the contracting entity and overtime rhythm", "Core testing skills are a good match"],
+        },
+        big_tech: {
+          zone: "GREEN",
+          label: "Green · stable platform",
+          riskScore: 18,
+          evidence: ["Listed financial-tech company with 1,000+ staff and strong organisational maturity", "Risk weighting is reduced in stability-first mode", "Well suited to candidates who value platform stability"],
+        },
+      },
+    },
+    {
+      id: "qa-3",
+      title: "Entry-level AI Testing Trainee (pre-employment training)",
+      company: "Youcai Training Centre (sample)",
+      meta: "Guangzhou · Baiyun · 0-20 staff · recruiter",
+      salary: "¥8-14K",
+      matchScore: 26,
+      advice: "Weak match",
+      skills: ["Core stack not matched"],
+      greeting: "This listing has tripped the anti-fraud / training-funnel gate. The system has already filtered it out of your queue, and outreach is not recommended.",
+      modes: {
+        balanced: {
+          zone: "RED",
+          label: "Red · training funnel blocked",
+          riskScore: 95,
+          evidence: ["Matches the high-risk \"entry-level + pre-employment training\" pattern (training loans / recruit-to-train)", "Blocked in every due-diligence mode to keep job seekers safe", "Already filtered out of the outreach queue"],
+        },
+        big_tech: {
+          zone: "RED",
+          label: "Red · training funnel blocked",
+          riskScore: 96,
+          evidence: ["Anti-fraud gate plus a tiny unfunded entity", "Force-flagged red and barred from batch automated outreach", "Recommend blocking all companies under the same entity"],
+        },
+      },
+    },
+  ],
+  backend: [
+    {
+      id: "be-1",
+      title: "Rust / Go High-Concurrency Backend Engineer",
+      company: "Yunfan Infrastructure Software (sample)",
+      meta: "Hangzhou · Binjiang · Series C · 500-999 staff · architect",
+      salary: "¥30-45K · 15 mo",
+      matchScore: 96,
+      advice: "Recommended",
+      skills: ["Rust / Go", "High-concurrency microservices", "PostgreSQL", "Redis / K8s"],
+      greeting: "Hi, I saw the Rust / Go backend role. For the last three years I've led high-concurrency microservices and storage-engine work, and I'm experienced with PostgreSQL tuning and production performance debugging. Could I send my resume to talk architecture?",
+      modes: {
+        balanced: {
+          zone: "GREEN",
+          label: "Green · apply directly",
+          riskScore: 8,
+          evidence: ["Posted by the architect for a core infrastructure role — high technical depth", "Matches the \"high-concurrency / microservices\" tag with 100% core-stack coverage", "No outsourcing or negative-reputation signals"],
+        },
+        big_tech: {
+          zone: "GREEN",
+          label: "Green · stability first",
+          riskScore: 6,
+          evidence: ["Series C infrastructure company with 500+ staff and steady R&D investment", "Salary sits in the highlighted ideal band; match score 96", "Pin it and reach out first"],
+        },
+      },
+    },
+    {
+      id: "be-2",
+      title: "Java Backend Developer (e-commerce platform)",
+      company: "Xingchi Retail Group (sample)",
+      meta: "Shanghai · Changning · Publicly listed · 10,000+ staff · HRBP",
+      salary: "¥24-35K · 15 mo",
+      matchScore: 84,
+      advice: "Strong match",
+      skills: ["Java / Spring", "Distributed transactions", "MySQL", "Kafka"],
+      greeting: "Hi, I'm interested in the e-commerce platform backend role. I have three years of high-concurrency transaction-path and message-queue optimisation experience, and I'm comfortable with distributed transactions and stability engineering. Could I send my resume to the team?",
+      modes: {
+        balanced: {
+          zone: "GREEN",
+          label: "Green · apply directly",
+          riskScore: 12,
+          evidence: ["A 10,000+ listed company shown neutrally, with no abnormal negative tags", "Clear core platform business and salary in line with expectations", "Safe to apply directly"],
+        },
+        big_tech: {
+          zone: "GREEN",
+          label: "Green · big tech top pick",
+          riskScore: 4,
+          evidence: ["Top-tier listed platform with 10,000+ staff, earning the highest stability bonus tier", "Strong resume backing and organisational maturity", "Top recommendation to apply"],
+        },
+      },
+    },
+    {
+      id: "be-3",
+      title: "Backend On-site Developer (big-tech outsourcing team)",
+      company: "Sample Digital Outsourcing (sample)",
+      meta: "Shenzhen · Nanshan · 1,000-9,999 staff · on-site outsourcing · recruiter",
+      salary: "¥16-22K",
+      matchScore: 66,
+      advice: "Weak match",
+      skills: ["Go / Java", "Requirement iteration"],
+      greeting: "Hi, I see this is an on-site outsourcing role. Could you share the on-site duration, conversion-to-permanent policy and salary structure before I decide whether to proceed?",
+      modes: {
+        balanced: {
+          zone: "RED",
+          label: "Red · outsourcing alert",
+          riskScore: 84,
+          evidence: ["Matches the big-tech on-site outsourcing + staffing-vendor pattern", "Flagged red in general due-diligence mode", "Not worth spending your daily outreach quota on"],
+        },
+        big_tech: {
+          zone: "RED",
+          label: "Red · outsourcing blocked",
+          riskScore: 90,
+          evidence: ["On-site outsourcing does not meet the in-house stability-first bar", "Automatically separated from official big-tech headcount roles", "Skipped by default in batch applications"],
+        },
+      },
+    },
+  ],
+};
+
+const SIM_DATA_ACTIVE = IS_EN ? SIM_DATA_EN : SIM_DATA;
+
 function initRouterSimulator() {
   const listEl = document.getElementById("sim-job-list");
   const inspEl = document.getElementById("sim-inspector");
@@ -562,7 +851,7 @@ function initRouterSimulator() {
 
   let activeTrack = "ai_algo";
   let activeRisk = "balanced";
-  let selectedId = SIM_DATA[activeTrack][0].id;
+  let selectedId = SIM_DATA_ACTIVE[activeTrack][0].id;
 
   const esc = (s) =>
     String(s ?? "")
@@ -572,7 +861,7 @@ function initRouterSimulator() {
       .replace(/"/g, "&quot;");
 
   function render() {
-    const jobs = SIM_DATA[activeTrack];
+    const jobs = SIM_DATA_ACTIVE[activeTrack];
     if (!jobs.some((j) => j.id === selectedId)) {
       selectedId = jobs[0].id;
     }
@@ -596,7 +885,7 @@ function initRouterSimulator() {
             <div class="sim-job-company">${esc(j.company)} · ${esc(j.meta)}</div>
             <div class="sim-job-tags">
               <span class="zone-chip zone-${esc(m.zone)}">${esc(m.label)}</span>
-              <span class="match-chip">匹配 ${j.matchScore} 分 · 风险 ${m.riskScore} · ${esc(j.advice)}</span>
+              <span class="match-chip">${esc(UI.matchChip(j.matchScore, m.riskScore, j.advice))}</span>
             </div>
           </button>
         `;
@@ -612,26 +901,26 @@ function initRouterSimulator() {
       </div>
       <div class="insp-metrics">
         <div class="insp-metric">
-          <span>综合匹配分</span>
+          <span>${UI.metricMatch}</span>
           <strong>${activeJob.matchScore} / 100</strong>
         </div>
         <div class="insp-metric">
-          <span>背调预警分</span>
+          <span>${UI.metricRisk}</span>
           <strong>${m.riskScore} / 100</strong>
         </div>
         <div class="insp-metric">
-          <span>路由建议</span>
+          <span>${UI.metricAdvice}</span>
           <strong>${esc(activeJob.advice)}</strong>
         </div>
       </div>
       <div class="insp-block">
-        <h4>当前企业背调与路由依据</h4>
+        <h4>${UI.evidenceTitle}</h4>
         <ul class="insp-evidence">
           ${m.evidence.map((line) => `<li>${esc(line)}</li>`).join("")}
         </ul>
       </div>
       <div class="insp-block">
-        <h4>命中核心能力：${esc(activeJob.skills.join(" / "))}</h4>
+        <h4>${esc(UI.skillsTitle(activeJob.skills.join(" / ")))}</h4>
         <p class="insp-greeting">${esc(activeJob.greeting)}</p>
       </div>
     `;
@@ -648,7 +937,7 @@ function initRouterSimulator() {
     const btn = e.target.closest("[data-track]");
     if (!btn) return;
     activeTrack = btn.dataset.track;
-    selectedId = SIM_DATA[activeTrack][0].id;
+    selectedId = SIM_DATA_ACTIVE[activeTrack][0].id;
     trackBox.querySelectorAll("[data-track]").forEach((b) => {
       const on = b === btn;
       b.classList.toggle("is-active", on);
@@ -683,9 +972,9 @@ function initCopyButtons() {
       const orig = btn.textContent;
       try {
         await navigator.clipboard.writeText(target.textContent.trim());
-        btn.textContent = "已复制";
+        btn.textContent = UI.copied;
       } catch {
-        btn.textContent = "请手动复制";
+        btn.textContent = UI.copyFailed;
       }
       setTimeout(() => {
         btn.textContent = orig;

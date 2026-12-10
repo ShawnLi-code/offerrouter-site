@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark light" />
+  <script>
+    (function () {
+      var theme = "dark";
+      try {
+        var saved = localStorage.getItem("offerrouter-site-theme");
+        if (saved === "light" || saved === "dark") {
+          theme = saved;
+        }
+      } catch (e) {}
+      document.documentElement.dataset.theme = theme;
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.content = theme;
+      document.documentElement.classList.add("js-motion");
+    })();
+  </script>
+  <title>OfferRouter · A local-first desktop app for AI job matching, company due diligence and outreach</title>
+  <meta name="description" content="OfferRouter is an open-source, cross-platform desktop app built with Pure Rust and Tauri 2. It ships 9 career-track profiles, three-source company due diligence, three independently concurrent AI capabilities, the official Amap commute engine, low-frequency human-like Ego scheduling, and 100% local SQLite storage for your resume and API keys." />
+  <meta property="og:title" content="OfferRouter · Stop spraying applications. Start routing them." />
+  <meta property="og:description" content="A native single-binary desktop app built with Pure Rust and Tauri 2. Obsidian Black × Champagne Titanium workspace, zero local HTTP ports, zero cloud uploads, on Windows / macOS / Linux." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/images/workspace-dark.webp" />
+  <link rel="alternate" hreflang="en" href="./en.html" />
+  <link rel="alternate" hreflang="zh-CN" href="./index.html" />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand-mark" href="#top" aria-label="OfferRouter home">
+        <img src="assets/logo.png" alt="" width="28" height="28" />
+        <span>OfferRouter</span>
+        <span class="brand-badge" id="nav-version-badge">v1.1</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#router-demo">Company intel</a>
+        <a href="#capabilities">Capabilities</a>
+        <a href="#privacy">Architecture</a>
+        <a href="#download">Download</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="text-link" href="./index.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+
+        <a
+          class="text-link star-link"
+          href="https://github.com/ShawnLi-code/OfferRouter"
+          target="_blank"
+          rel="noopener noreferrer"
+          id="nav-github-link"
+        >
+          <span>GitHub</span>
+          <span class="star-count" id="github-star-count" aria-label="GitHub stars">MIT licensed</span>
+        </a>
+
+        <button
+          type="button"
+          class="theme-toggle"
+          id="theme-toggle"
+          aria-label="Switch between Obsidian Black and Warm Platinum"
+        >
+          <span class="theme-dot" aria-hidden="true"></span>
+          <span class="theme-opt-light" aria-hidden="true">Warm Platinum</span>
+          <span class="theme-opt-dark" aria-hidden="true">Obsidian Black</span>
+        </button>
+
+        <a class="btn-primary header-cta" href="#download" id="header-download-cta">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- HERO -->
+    <section class="hero-section" id="top">
+      <div class="hero-swift-bg" aria-hidden="true">
+        <svg class="swift-watermark-svg" viewBox="0 0 220 185" fill="none" focusable="false">
+          <path d="M68 18C101 26 126 44 139 68C125 71 114 73 107 72C102 52 88 33 68 18Z" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round" />
+          <path d="M74 22C98 33 115 49 124 70" stroke="currentColor" stroke-width="0.95" stroke-opacity="0.6" stroke-linecap="round" />
+          <path d="M47 41C68 62 93 74 121 77C109 86 100 94 94 102C77 88 55 78 24 75C47 72 64 74 75 78C64 67 54 55 47 41Z" stroke="currentColor" stroke-width="1.05" stroke-linejoin="round" />
+          <path d="M48 153C77 124 106 96 138 71C152 60 167 59 179 68C183 70 188 71 193 71C184 74 177 78 171 84C157 98 144 111 124 124C99 140 73 149 48 153Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+          <path d="M107 127C126 113 143 97 156 80C162 74 169 72 176 73C167 82 159 95 148 107C136 119 122 125 107 127Z" stroke="currentColor" stroke-width="0.95" stroke-opacity="0.7" />
+          <path d="M150 107C142 134 117 157 81 170C101 153 114 137 120 121C131 117 141 113 150 107Z" stroke="currentColor" stroke-width="1.05" stroke-linejoin="round" />
+          <path d="M16 154C56 144 98 146 138 154C162 159 184 156 204 148" stroke="currentColor" stroke-width="0.95" stroke-opacity="0.55" stroke-linecap="round" />
+          <path d="M36 168C78 160 120 163 168 169" stroke="currentColor" stroke-width="0.85" stroke-opacity="0.4" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <div class="hero-eyebrow reveal-item">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span>Pure Rust + Tauri 2 · Obsidian Black × Warm Platinum themes</span>
+          </div>
+          <h1 class="hero-title">
+            <span class="mask-line"><span class="mask-inner">Stop spraying applications.</span></span>
+            <span class="mask-line"><span class="mask-inner">Start routing them.</span></span>
+          </h1>
+          <p class="hero-lead reveal-item">
+            OfferRouter is a native, single-binary desktop app for every industry, built with Pure Rust and Tauri 2. The redesigned Obsidian Black × Champagne Titanium workspace packs 9 career-track profiles, three-source company due diligence, three independently concurrent AI capabilities (due diligence / deep analysis / conversational outreach), the official Amap commute engine, and low-frequency human-like Ego scheduling. Every resume and API key stays in a local SQLite database — no listening ports, no cloud uploads.
+          </p>
+          <div class="hero-actions reveal-item">
+            <a
+              class="btn-primary"
+              id="hero-os-download"
+              href="https://github.com/ShawnLi-code/OfferRouter/releases/latest"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Download the latest desktop app
+            </a>
+            <a
+              class="btn-secondary"
+              href="https://github.com/ShawnLi-code/OfferRouter"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View source on GitHub
+            </a>
+          </div>
+          <p class="hero-meta reveal-item" id="hero-release-meta">
+            Windows x64, macOS (Apple Silicon / Intel) and Linux · installers from 6.0 MB · MIT licensed
+          </p>
+        </div>
+
+        <dl class="hero-facts reveal-item" aria-label="Key technical specs">
+          <div class="fact-item">
+            <dt class="fact-val" id="fact-size-val">6.0 MB</dt>
+            <dd class="fact-desc">Pure Rust native installer, no Node.js runtime</dd>
+          </div>
+          <div class="fact-item">
+            <dt class="fact-val">0 ports</dt>
+            <dd class="fact-desc">In-process Tauri IPC, no local HTTP server</dd>
+          </div>
+          <div class="fact-item">
+            <dt class="fact-val">3 parallel AI jobs</dt>
+            <dd class="fact-desc">Due diligence, analysis and outreach fire independently</dd>
+          </div>
+          <div class="fact-item">
+            <dt class="fact-val">100% local</dt>
+            <dd class="fact-desc">SQLite WAL storage, your resume never leaves your machine</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="shell hero-stage-wrap">
+        <figure class="hero-stage reveal-item" data-ui>
+          <div class="stage-bar">
+            <div class="stage-caption-group">
+              <span class="stage-pill">v1.1 live UI</span>
+              <span class="stage-caption">OfferRouter desktop workspace (100% fictional sample data)</span>
+            </div>
+            <div class="stage-controls" role="group" aria-label="Switch the live preview theme">
+              <button type="button" class="stage-switch is-active" data-stage-shot="dark">Obsidian Black</button>
+              <button type="button" class="stage-switch" data-stage-shot="light">Warm Platinum</button>
+            </div>
+          </div>
+          <div class="stage-media" id="hero-stage-media" data-active-shot="dark">
+            <img
+              class="stage-img stage-img-dark"
+              src="assets/images/workspace-dark.webp"
+              alt="OfferRouter v1.1 Obsidian Black × Champagne Titanium workspace: three-tier obsidian surfaces, champagne salary highlights, rule-based screening and AI deep-analysis cards, plus 3 targeted follow-up questions"
+              width="1440"
+              height="860"
+              fetchpriority="high"
+            />
+            <img
+              class="stage-img stage-img-light"
+              src="assets/images/workspace-light.webp"
+              alt="OfferRouter v1.1 Warm Platinum workspace: warm paper canvas, pure white cards, charcoal primary buttons and matte bronze accents"
+              width="1440"
+              height="860"
+              fetchpriority="low"
+              loading="lazy"
+            />
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- SECTION 1: LIVE INTERACTIVE RISK & MATCH ROUTER -->
+    <section class="band band-stone" id="router-demo" aria-labelledby="demo-heading">
+      <div class="shell">
+        <div class="section-intro">
+          <span class="section-kicker reveal-item">Interactive company-intel router</span>
+          <h2 id="demo-heading" class="reveal-item">The same job feed, routed live by your due-diligence preferences</h2>
+          <p class="section-lead reveal-item">
+            No install required — switch career tracks and two company-intel modes right here. Watch OfferRouter flag outsourcing and training-scam traps in milliseconds, break down why a job matches, and write an opening message that doesn't read like a template.
+          </p>
+        </div>
+
+        <div class="router-sim reveal-item" data-ui>
+          <div class="sim-controls-bar">
+            <div class="control-group">
+              <span class="control-label" id="track-group-label">Career track preset</span>
+              <div class="segmented" role="group" aria-labelledby="track-group-label" id="sim-track-group">
+                <button type="button" class="seg-btn is-active" data-track="ai_algo" aria-pressed="true">AI Agent / LLMs</button>
+                <button type="button" class="seg-btn" data-track="qa_ai" aria-pressed="false">QA / AI Evaluation</button>
+                <button type="button" class="seg-btn" data-track="backend" aria-pressed="false">Backend / Server</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label" id="risk-group-label">Company-intel preference</span>
+              <div class="segmented" role="group" aria-labelledby="risk-group-label" id="sim-risk-group">
+                <button type="button" class="seg-btn is-active" data-risk="balanced" aria-pressed="true">General due diligence (recommended)</button>
+                <button type="button" class="seg-btn" data-risk="big_tech" aria-pressed="false">Big tech / stability first</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sim-workspace">
+            <div class="sim-list-col" role="listbox" aria-label="Simulated job routing list" id="sim-job-list">
+              <noscript>
+                <div class="sim-noscript">Enable JavaScript to switch company-intel preferences and all three tracks in real time.</div>
+              </noscript>
+            </div>
+
+            <div class="sim-inspector-col" id="sim-inspector" aria-live="polite">
+              <!-- Populated by app.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: CAPABILITIES WITH REAL BLACK-GOLD UI PLATES -->
+    <section class="band band-paper" id="capabilities" aria-labelledby="cap-heading">
+      <div class="shell">
+        <div class="section-intro">
+          <span class="section-kicker reveal-item">Capabilities</span>
+          <h2 id="cap-heading" class="reveal-item">Serious screening, made quiet and effortless</h2>
+          <p class="section-lead reveal-item">
+            No gimmicks. Every capability targets the part of job hunting that actually drains you: filtering out sketchy listings, keeping raw facts separate from AI insight, protecting your accounts, and keeping every conversation in one place.
+          </p>
+        </div>
+
+        <div class="editorial-split reveal-item">
+          <div class="editorial-text">
+            <h3>Three-source company due diligence and red-flag alerts</h3>
+            <p>
+              Forget templated reviews. Raw business-registry and Boss Zhipin data (0 tokens) is presented on a completely separate card from the AI due-diligence brief. One click aggregates public evidence across three routes — business registration and social insurance, main business plus funding and cash flow, and benefits plus reputation — and the model distils it into a 5-dimension structured card. Anything without evidence is explicitly marked unknown, never invented. It runs independently and never overrides a job's match score or outreach message.
+            </p>
+            <dl class="plain-specs">
+              <div>
+                <dt>Red flags pinned to the top + five authoritative sources</dt>
+                <dd>Outsourcing, on-site placement, crunch sprints and layoff warnings are highlighted at a glance, with one-click verification on Qichacha, Tianyancha, AiQiCha, Maimai and Zhihu.</dd>
+              </div>
+              <div>
+                <dt>Two due-diligence preferences</dt>
+                <dd>Switch freely between standard self-developed-product checks and a bias toward mid-to-large, well-funded companies, with group and branch offices normalised to prevent duplicate applications.</dd>
+              </div>
+              <div>
+                <dt>7-day local cache per company</dt>
+                <dd>Multiple roles at the same company reuse an already-verified report, so you never burn search quota or model tokens twice.</dd>
+              </div>
+            </dl>
+          </div>
+          <figure class="editorial-plate" data-ui>
+            <img
+              src="assets/images/detail-triage-list.webp"
+              alt="OfferRouter v1.1 Obsidian Black company due-diligence card: five authoritative external links, AI red-flag alerts, and a five-dimension brief covering main business, profitability and funding, team insurance and benefits"
+              width="736"
+              height="729"
+              loading="lazy"
+            />
+            <figcaption>Standalone AI due-diligence brief: red flags on top, five clearly separated dimensions, five authoritative sources one click away</figcaption>
+          </figure>
+        </div>
+
+        <div class="editorial-split editorial-split-reverse reveal-item">
+          <div class="editorial-text">
+            <h3>Three decoupled AI jobs, conversational outreach and instant commute checks</h3>
+            <p>
+              Company due diligence, AI deep analysis and AI-tailored outreach are fully decoupled: you run only what you ask for, and they can run concurrently. Progress and results stay inside their own cards without blocking each other. A fixed rubric keeps the comparison against the first-pass screening score and produces 3 targeted follow-up questions for HR, while outreach messages ship with anti-hallucination fact checks and one-click rollback to the previous draft.
+            </p>
+            <dl class="plain-specs">
+              <div>
+                <dt>8+ model presets with reasoning-model support</dt>
+                <dd>Works with DeepSeek, SiliconFlow, Zhipu, Qwen, Kimi, OpenAI and local Ollama. With no model configured, it produces zero generic system filler.</dd>
+              </div>
+              <div>
+                <dt>Pure Rust Amap commute engine</dt>
+                <dd>Add your free Amap Web Service key (5,000 free calls per day) and get transit, cycling and driving times in 0.3 seconds; with no key, open Amap or Baidu routes in one click.</dd>
+              </div>
+              <div>
+                <dt>High-res image resumes + throttled anti-detection</dt>
+                <dd>Send text plus a high-res long-image resume directly, reusing your logged-in Ego session with low-frequency human-like scheduling. Any slider challenge immediately hands off to you and trips a circuit breaker.</dd>
+              </div>
+            </dl>
+          </div>
+          <figure class="editorial-plate" data-ui>
+            <img
+              src="assets/images/detail-match-inspector.webp"
+              alt="OfferRouter v1.1 Obsidian Black AI deep-analysis and outreach panel: score of 94 with the delta against first-pass screening, 3 targeted follow-up questions, AI-tailored natural outreach copy and one-click send with an image resume"
+              width="736"
+              height="695"
+              loading="lazy"
+            />
+            <figcaption>Rule-based screening and AI deep analysis side by side: the delta vs. first-pass score, 3 targeted follow-up questions, and one-click outreach with an image resume</figcaption>
+          </figure>
+        </div>
+
+        <!-- FULL WORKFLOW MULTI-VIEW SHOWCASE -->
+        <div class="workflow-showcase reveal-item" data-ui>
+          <div class="workflow-head">
+            <div>
+              <h3>From multi-platform follow-up to image resumes and daily scan history — one closed loop</h3>
+              <p>Switch the views below for a live look at the v1.1 Obsidian Black workspace: the outreach ledger, the long-image resume, and the scan-history retention funnel.</p>
+            </div>
+            <div class="segmented workflow-tabs" role="tablist" aria-label="Switch core workspace views">
+              <button
+                type="button"
+                class="seg-btn is-active"
+                role="tab"
+                id="wf-tab-deliveries"
+                aria-selected="true"
+                aria-controls="wf-panel-deliveries"
+                data-wf-view="deliveries"
+              >
+                Outreach ledger
+              </button>
+              <button
+                type="button"
+                class="seg-btn"
+                role="tab"
+                id="wf-tab-resumes"
+                aria-selected="false"
+                aria-controls="wf-panel-resumes"
+                data-wf-view="resumes"
+              >
+                Resumes &amp; images
+              </button>
+              <button
+                type="button"
+                class="seg-btn"
+                role="tab"
+                id="wf-tab-funnel"
+                aria-selected="false"
+                aria-controls="wf-panel-funnel"
+                data-wf-view="funnel"
+              >
+                Scan history
+              </button>
+            </div>
+          </div>
+
+          <div class="workflow-stage" id="workflow-stage" data-active-view="deliveries">
+            <figure
+              class="workflow-panel is-active"
+              id="wf-panel-deliveries"
+              role="tabpanel"
+              aria-labelledby="wf-tab-deliveries"
+              data-wf-panel="deliveries"
+            >
+              <img
+                src="assets/images/view-deliveries.webp"
+                alt="OfferRouter v1.1 Obsidian Black outreach ledger: sync status and duplicate-safe conversation records across Boss Zhipin, Zhaopin, 51job, Nowcoder and 163 Mail"
+                width="1440"
+                height="860"
+                loading="lazy"
+              />
+              <figcaption>Multi-platform outreach ledger: application status and unread replies from Boss Zhipin / Zhaopin / 51job / Nowcoder / 163 Mail in one place, with cross-platform duplicate-company blocking built in</figcaption>
+            </figure>
+
+            <figure
+              class="workflow-panel"
+              id="wf-panel-resumes"
+              role="tabpanel"
+              aria-labelledby="wf-tab-resumes"
+              data-wf-panel="resumes"
+              hidden
+            >
+              <img
+                src="assets/images/view-resumes.webp"
+                alt="OfferRouter v1.1 Obsidian Black resume view: structured online resume editing, one-click match-score recalculation and a high-res image resume preview on the right"
+                width="1440"
+                height="860"
+                loading="lazy"
+              />
+              <figcaption>Online resume and high-res image resume: sync from Boss Zhipin or edit manually, turn a PDF / online resume into a crisp long image, and send it so HR can read it instantly on a phone</figcaption>
+            </figure>
+
+            <figure
+              class="workflow-panel"
+              id="wf-panel-funnel"
+              role="tabpanel"
+              aria-labelledby="wf-tab-funnel"
+              data-wf-panel="funnel"
+              hidden
+            >
+              <img
+                src="assets/images/view-funnel.webp"
+                alt="OfferRouter v1.1 Obsidian Black scan history and retention funnel: daily scan counts, newly found jobs, curated saves and blocked low-quality listings"
+                width="1440"
+                height="860"
+                loading="lazy"
+              />
+              <figcaption>Scan history and retention funnel: every scheduled scan batch, scan count, blocked listing and curated save is logged, so you can see your job-search conversion rhythm clearly</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: LOCAL-FIRST PRIVACY & CLI WORKFLOW (DEEP OBSIDIAN CHAPTER) -->
+    <section class="band band-ink" id="privacy" aria-labelledby="privacy-heading">
+      <div class="shell">
+        <div class="section-intro">
+          <span class="section-kicker section-kicker-ink reveal-item">Zero-upload local architecture</span>
+          <h2 id="privacy-heading" class="reveal-item">One Pure Rust binary. No ports, no uploads.</h2>
+          <p class="section-lead reveal-item">
+            Your resume, conversation history and LLM keys are highly sensitive personal data. Since v1.0, OfferRouter has removed the Node.js runtime and every local HTTP port; the frontend and backend talk only through Tauri IPC inside the operating-system process.
+          </p>
+        </div>
+
+        <div class="arch-diagram reveal-item" data-ui aria-label="Local zero-upload data flow architecture">
+          <div class="arch-chain">
+            <div class="arch-step">
+              <span class="arch-role">Native UI layer</span>
+              <strong>Tauri 2 Native WebView</strong>
+              <p>Uses the system rendering engine, installers from 6.0 MB, with Obsidian Black / Warm Platinum / Obsidian themes built in</p>
+            </div>
+            <span class="arch-connector" aria-hidden="true">IPC →</span>
+            <div class="arch-step">
+              <span class="arch-role">Core compute layer</span>
+              <strong>Pure Rust Engine</strong>
+              <p>Semantic matching, three-source company due diligence, Amap commuting and multi-platform archiving</p>
+            </div>
+            <span class="arch-connector" aria-hidden="true">SQLite →</span>
+            <div class="arch-step">
+              <span class="arch-role">Persistence layer</span>
+              <strong>Local SQLite (WAL)</strong>
+              <p>Resumes, job pool, blocklist and keys live only in a local directory</p>
+            </div>
+            <span class="arch-connector" aria-hidden="true">Ego →</span>
+            <div class="arch-step">
+              <span class="arch-role">Browser layer</span>
+              <strong>Local Ego</strong>
+              <p>Reuses your logged-in session and hands off to you on any slider challenge to protect the account</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="cli-split reveal-item">
+          <div class="cli-copy">
+            <h3>Headless self-checks and scripted scheduling, too</h3>
+            <p>
+              Beyond the graphical desktop app, the same single binary ships a headless mode. No display or desktop environment needed — run end-to-end self-checks, multi-platform prechecks and API calls on a Linux server or from local automation scripts.
+            </p>
+            <div class="code-panel">
+              <div class="code-head">
+                <span>Headless CLI and end-to-end verification</span>
+                <button type="button" class="copy-btn" data-copy-target="cli-snippet">Copy command</button>
+              </div>
+              <pre><code id="cli-snippet"># Headless end-to-end self-check (0 ports / 0 GUI deps; exit code 0 means pass)
+./OfferRouter --self-test
+
+# Lightweight multi-platform precheck (exit code 10 = no change, skip silently; 0 = changed)
+./OfferRouter --cli precheck \
+  --platforms boss,zhaopin,job51,nowcoder,mail163</code></pre>
+            </div>
+          </div>
+
+          <figure class="dark-plate" data-ui>
+            <img
+              src="assets/images/detail-dark-workbench.webp"
+              alt="OfferRouter v1.1.10 Obsidian Black workspace with the scan-config drawer open: selected keyword count, a five-column equal-width collection parameter grid and a start-scan primary button"
+              width="1440"
+              height="860"
+              loading="lazy"
+            />
+            <figcaption>v1.1.10 minimal scan-config drawer: stacked keyword selection and a five-column collection grid sit cleanly apart from the list filters on the right</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: MULTI-PLATFORM MATRIX & ROADMAP -->
+    <section class="band band-paper" id="roadmap" aria-labelledby="roadmap-heading">
+      <div class="shell">
+        <div class="section-intro">
+          <span class="section-kicker reveal-item">Channel coverage</span>
+          <h2 id="roadmap-heading" class="reveal-item">Multi-platform support and roadmap</h2>
+          <p class="section-lead reveal-item">
+            Starting from a complete Boss Zhipin loop, mainstream job boards and mailbox ATS progress are gradually folded into the same local job-search funnel.
+          </p>
+        </div>
+
+        <div class="table-wrap reveal-item">
+          <table class="roadmap-table">
+            <thead>
+              <tr>
+                <th scope="col">Platform / capability</th>
+                <th scope="col">Current stage</th>
+                <th scope="col">Covered today and what's next</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Boss Zhipin</strong></td>
+                <td><span class="status-tag status-live">Supported</span></td>
+                <td>Industry-wide scheduled scanning, 3 independent concurrent AI analyses, three-source company due diligence, official Amap commute estimates, single and batch human-like outreach, high-res image resumes, scheduled reply sync and continuous AI chat assistance.</td>
+              </tr>
+              <tr>
+                <td><strong>Zhaopin</strong></td>
+                <td><span class="status-tag status-beta">Ledger sync Beta</span></td>
+                <td>Syncs past applications and HR replies into the unified funnel through the Ego session; targeted job selection and a full outreach loop are in progress.</td>
+              </tr>
+              <tr>
+                <td><strong>51job</strong></td>
+                <td><span class="status-tag status-beta">Ledger sync Beta</span></td>
+                <td>Syncs resume views and application progress; job filtering and cross-platform de-duplicated applications are planned.</td>
+              </tr>
+              <tr>
+                <td><strong>Nowcoder</strong></td>
+                <td><span class="status-tag status-beta">Ledger sync Beta</span></td>
+                <td>Syncs written-test and interview stages with event reminders; campus and experienced-hire scanning is next.</td>
+              </tr>
+              <tr>
+                <td><strong>163 Mail / ATS</strong></td>
+                <td><span class="status-tag status-beta">Ledger sync Beta</span></td>
+                <td>Automatically recognises recruiting replies and interview invitations and links them to the right job; generic IMAP support is planned.</td>
+              </tr>
+              <tr>
+                <td><strong>Liepin / Lagou</strong></td>
+                <td><span class="status-tag status-plan">On the roadmap</span></td>
+                <td>Scheduled by community Issue votes; contributions via GitHub Feature Requests are welcome.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: THREE-PLATFORM DOWNLOAD & TROUBLESHOOTING -->
+    <section class="band band-stone" id="download" aria-labelledby="download-heading">
+      <div class="shell">
+        <div class="section-intro">
+          <span class="section-kicker reveal-item">Open-source releases</span>
+          <h2 id="download-heading" class="reveal-item">Native builds for three platforms, ready out of the box</h2>
+          <p class="section-lead reveal-item" id="download-version-lead">
+            Every release is built automatically from public source by GitHub Actions, and the latest version always tracks GitHub Releases. Have an Ego browser ready on your machine before running (you can also try offline mode without it).
+          </p>
+        </div>
+
+        <div class="download-layout reveal-item">
+          <div class="dl-featured" data-os-card="windows">
+            <div class="dl-featured-body">
+              <div class="dl-card-head">
+                <h3>Windows (x64)</h3>
+                <span class="dl-os-badge">Recommended for your system</span>
+              </div>
+              <p>A lightweight standard installer, an MSI and a single-file portable build, with the SQLite engine compiled in. Double-click and go, with in-app hot updates and a preview of the real changelog.</p>
+              <ul class="dl-spec-list">
+                <li>Standard installer: <code data-spec-name="win-setup">OfferRouter_*_x64-setup.exe</code><span data-spec-size="win-setup">(about 6.0 MB)</span></li>
+                <li>Portable single file: <code data-spec-name="win-portable">OfferRouter-portable-x64.exe</code><span data-spec-size="win-portable">(no install)</span></li>
+                <li>Enterprise package: <code data-spec-name="win-msi">OfferRouter_*_x64_en-US.msi</code><span data-spec-size="win-msi">(about 8.9 MB)</span></li>
+              </ul>
+            </div>
+            <div class="dl-links">
+              <a class="btn-primary dl-primary" data-asset-key="win-setup" href="https://github.com/ShawnLi-code/OfferRouter/releases/latest" target="_blank" rel="noopener noreferrer">Download installer (.exe)</a>
+              <a class="text-link" data-asset-key="win-portable" href="https://github.com/ShawnLi-code/OfferRouter/releases/latest" target="_blank" rel="noopener noreferrer">Portable single file</a>
+            </div>
+          </div>
+
+          <div class="dl-others">
+            <div class="dl-row" data-os-card="macos">
+              <div>
+                <div class="dl-card-head">
+                  <h3>macOS</h3>
+                  <span class="dl-os-badge">Recommended for your system</span>
+                </div>
+                <p>Native builds for Apple Silicon (M1–M4) and Intel.</p>
+              </div>
+              <div class="dl-links">
+                <a class="btn-primary dl-primary" data-asset-key="mac-arm" href="https://github.com/ShawnLi-code/OfferRouter/releases/latest" target="_blank" rel="noopener noreferrer">Apple Silicon (.dmg)</a>
+                <a class="text-link" data-asset-key="mac-intel" href="https://github.com/ShawnLi-code/OfferRouter/releases/latest" target="_blank" rel="noopener noreferrer">Intel (.dmg)</a>
+              </div>
+            </div>
+
+            <div class="dl-row" data-os-card="linux">
+              <div>
+                <div class="dl-card-head">
+                  <h3>Linux (x64)</h3>
+                  <span class="dl-os-badge">Recommended for your system</span>
+                </div>
+                <p>A Debian/Ubuntu .deb, a distro-agnostic AppImage and a standalone command-line binary.</p>
+              </div>
+              <div class="dl-links">
+                <a class="btn-primary dl-primary" data-asset-key="linux-appimage" href="https://github.com/ShawnLi-code/OfferRouter/releases/latest" target="_blank" rel="noopener noreferrer">Download AppImage</a>
+                <a class="text-link" data-asset-key="linux-deb" href="https://github.com/ShawnLi-code/OfferRouter/releases/latest" target="_blank" rel="noopener noreferrer">Debian / Ubuntu (.deb)</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="install-tips reveal-item">
+          <div class="code-panel code-panel-surface">
+            <div class="code-head">
+              <span>macOS first-launch command (run once after dragging to Applications)</span>
+              <button type="button" class="copy-btn" data-copy-target="mac-fix-cmd">Copy</button>
+            </div>
+            <pre><code id="mac-fix-cmd">xattr -cr /Applications/OfferRouter.app</code></pre>
+          </div>
+
+          <div class="code-panel code-panel-surface">
+            <div class="code-head">
+              <span>Make the Linux AppImage executable and launch it</span>
+              <button type="button" class="copy-btn" data-copy-target="linux-fix-cmd">Copy</button>
+            </div>
+            <pre><code id="linux-fix-cmd">chmod +x OfferRouter*.AppImage &amp;&amp; ./OfferRouter*.AppImage</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: FAQ (NATIVE ACCESSIBLE ACCORDION) -->
+    <section class="band band-paper" id="faq" aria-labelledby="faq-heading">
+      <div class="shell faq-layout">
+        <div class="faq-head">
+          <span class="section-kicker reveal-item">FAQ</span>
+          <h2 id="faq-heading" class="reveal-item">Frequently asked questions</h2>
+          <p class="section-lead reveal-item">
+            Straight answers on cost, privacy, anti-detection safety, themes and model configuration.
+          </p>
+          <button
+            type="button"
+            class="btn-secondary faq-toggle-all reveal-item"
+            id="faq-toggle-all"
+            aria-expanded="false"
+          >
+            <span class="lbl-expand">Expand all</span>
+            <span class="lbl-collapse">Collapse all</span>
+          </button>
+        </div>
+
+        <div class="accordion reveal-item" id="faq-accordion">
+          <details open>
+            <summary>Is OfferRouter completely free and open source?</summary>
+            <div class="details-body">
+              <p>Yes. The project is fully open source on GitHub under the MIT licence, and the installers for all three platforms are free to download — no paywalls, no subscriptions, no feature gating. If you turn on the optional LLM analysis and chat assistance, you only need to supply your own API key or connect a local Ollama model.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Can I use it without an LLM API key?</summary>
+            <div class="details-body">
+              <p>Absolutely. Job scanning, rule-based filtering across 9 career tracks, local first-pass scoring, 0-token scraping of raw business-registry and Boss Zhipin data, one-click Amap/Baidu route links, up to 3 personal canned messages (zero generic system filler), high-res image resume sending and multi-platform ledger management all run offline inside the local Rust engine. Once you configure any OpenAI-compatible model, you unlock the 3 independent concurrent AI capabilities (deep analysis / company due-diligence brief / natural opening messages and chat assistance).</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Are my resume, job records and API key uploaded to a server?</summary>
+            <div class="details-body">
+              <p>No. OfferRouter has no backend collection server and collects no telemetry. All data is written only to your local SQLite database (on Windows, by default in the local app-data directory <code>OfferRouter/data/router.db</code>). Only when you actively click AI evaluation, company due diligence or reply suggestions does the current job context get sent to the LLM endpoint you configured.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Will automated scanning or outreach trigger platform anti-bot systems?</summary>
+            <div class="details-body">
+              <p>The app is designed around low-frequency, human-like behaviour: it reuses your already-logged-in Ego browser session, with random delays, single-account serialisation to prevent concurrency, and a daily quota cap. If a slider or login challenge appears, it pauses immediately and hands off to you, tripping a circuit breaker for the rest of the day. Please keep your application rate reasonable and follow each platform's terms.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Why do I need Ego installed? Can I use it without Ego or on Linux?</summary>
+            <div class="details-body">
+              <p>Ego (<a class="text-link" href="https://lite.ego.app/" target="_blank" rel="noopener noreferrer">lite.ego.app</a>) provides a persistent local browser profile and manual hand-off when a slider challenge appears. After installing it on Windows or macOS and completing the one-time first-run guide, OfferRouter picks it up automatically. Linux users, or anyone who hasn't installed Ego yet, can still try everything: the app lets you skip the Ego install and work offline with manual JD import, 9-track matching, company due-diligence analysis, resume management, AI reply suggestions and headless CLI mode — and you can point it at a custom path or install Ego later in one click.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Can I upgrade losslessly from 0.7.x or 1.0.x to the latest v1.1?</summary>
+            <div class="details-body">
+              <p>Yes. The v1.x Pure Rust engine is fully backward compatible with existing <code>router.db</code> and <code>resume-assets/meta.json</code> files, and supports switching between the Obsidian Black / Warm Platinum / Obsidian themes at any time. Before a major-version upgrade, it's worth backing up your local <code>data/</code> directory once; afterwards, all historical jobs, favourites, blocklist entries, resumes and application records are preserved automatically.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: QUIET CLOSING CTA -->
+    <section class="band band-close" aria-label="Get started">
+      <div class="shell close-inner reveal-item">
+        <p class="close-statement">
+          Leave the endless scrolling and the traps to the local app — save your energy for the interviews actually worth having.
+        </p>
+        <div class="close-actions">
+          <a
+            class="btn-primary"
+            id="close-release-cta"
+            href="https://github.com/ShawnLi-code/OfferRouter/releases/latest"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Download the latest release on GitHub
+          </a>
+          <a
+            class="text-link"
+            href="https://github.com/ShawnLi-code/OfferRouter/blob/main/CONTRIBUTING.md"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Contribute to the project
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-grid">
+      <span class="footer-left">OfferRouter · Local-first open-source job-search desktop app</span>
+      <div class="footer-links">
+        <a href="https://github.com/ShawnLi-code/OfferRouter" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/ShawnLi-code/OfferRouter/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a href="https://github.com/ShawnLi-code/OfferRouter/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
+        <a href="https://github.com/ShawnLi-code/OfferRouter/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+      </div>
+      <span class="footer-right">2026 · <a href="https://github.com/ShawnLi-code/OfferRouter/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Privacy &amp; Security</a></span>
+    </div>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
