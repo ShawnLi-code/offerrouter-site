@@ -457,21 +457,15 @@
 
         <div class="cli-split reveal-item">
           <div class="cli-copy">
-            <h3>也支持命令行无头自检与脚本调度</h3>
-            <p>
-              除了图形桌面端，同一个单文件二进制还内置无头模式。无需显示器或桌面环境，即可在 Linux 服务器或本地自动化脚本中执行端到端自检、多平台预检与接口调用。
-            </p>
+            <h3>用 CLI 和 MCP 接入 AI 助手</h3>
+            <p>从 <a class="text-link" href="https://github.com/ShawnLi-code/OfferRouter/releases/latest">GitHub Releases</a> 单独下载对应系统的 OfferRouter-AI 工具包。运行 offerrouter list 查看 55 个操作，或用 offerrouter mcp 连接 AI 客户端。五平台搜岗可按渠道查看结果，投递和发送消息需在新 CLI 中手动确认。<a class="text-link" href="https://github.com/ShawnLi-code/OfferRouter/blob/main/AI.md">查看接入指南</a></p>
             <div class="code-panel">
               <div class="code-head">
-                <span>无头 CLI 与端到端验证</span>
+                <span>AI CLI 操作目录与参数</span>
                 <button type="button" class="copy-btn" data-copy-target="cli-snippet">复制命令</button>
               </div>
-              <pre><code id="cli-snippet"># 无头端到端自检（0 端口 / 0 GUI 依赖，退出码 0 即通过）
-./OfferRouter --self-test
-
-# 多平台轻量预检（无变化退出码 10 静默跳过，有变化返回 0）
-./OfferRouter --cli precheck \
-  --platforms boss,zhaopin,job51,nowcoder,email163</code></pre>
+              <pre><code id="cli-snippet">offerrouter list
+offerrouter describe search</code></pre>
             </div>
           </div>
 
