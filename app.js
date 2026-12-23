@@ -11,6 +11,10 @@
 const REPO = "ShawnLi-code/OfferRouter";
 const RELEASES_FALLBACK = `https://github.com/${REPO}/releases/latest`;
 const THEME_STORAGE_KEY = "offerrouter-site-theme";
+const ReleaseCore = window.OfferRouterRelease;
+if (!ReleaseCore) {
+  throw new Error("OfferRouter release-core.js failed to load");
+}
 
 /* Bilingual copy for the strings app.js injects into the DOM. */
 const IS_EN = document.documentElement.lang === "en";
@@ -28,10 +32,26 @@ const UI = IS_EN
         `Windows x64, macOS (Apple Silicon / Intel) and Linux · installers from ${mb} · MIT licensed`,
       winSetupCta: (mb) => `Download installer (.exe · ${mb})`,
       specSize: (mb, portable) => `(about ${mb}${portable ? ", no install" : ""})`,
-      heroOsCta: (osName, tag) =>
-        tag ? `Download ${osName} (${tag})` : `Download ${osName} latest`,
-      downloadLead: (tag) =>
-        `Every release is built automatically from public source by GitHub Actions; the latest version is ${tag}. Have an Ego Lite browser ready on your machine before running (you can also try offline mode without it).`,
+      heroOsCta: (osName, tag, isFallback) =>
+        tag
+          ? isFallback
+            ? `Download ${osName} (${tag} · last available)`
+            : `Download ${osName} (${tag})`
+          : `Download ${osName} latest`,
+      downloadLead: (tag, hasFallback) =>
+        `Every release is built automatically from public source by GitHub Actions; the latest release tag is ${tag}.${
+          hasFallback
+            ? " Some platform builds are still rolling out per platform; those platforms keep their last available version and are clearly marked below."
+            : ""
+        } Have an Ego Lite browser ready on your machine before running (you can also try offline mode without it).`,
+      platformFallback: (tag, latest) =>
+        `Last available version ${tag} · ${latest} is still rolling out for this platform`,
+      platformUnavailable: (fallbackTag, latest) =>
+        `No build for the newest release yet · keeping last available ${fallbackTag}${
+          latest ? ` (latest tag ${latest})` : ""
+        }`,
+      offlineNote: (tag) =>
+        `Couldn't refresh release info; showing the last available version ${tag}.`,
       closeCta: (tag) => `Download ${tag} on GitHub Releases`,
       copied: "Copied",
       copyFailed: "Copy manually",
@@ -55,10 +75,26 @@ const UI = IS_EN
         `支持 Windows x64、macOS（Apple Silicon / Intel）与 Linux · 安装包轻至 ${mb} · MIT 开源协议`,
       winSetupCta: (mb) => `下载安装包 (.exe · ${mb})`,
       specSize: (mb, portable) => `（${mb}${portable ? "，免安装" : ""}）`,
-      heroOsCta: (osName, tag) =>
-        tag ? `下载 ${osName} 版 (${tag})` : `下载 ${osName} 最新版`,
-      downloadLead: (tag) =>
-        `所有发行包均由 GitHub Actions 从公开源码自动编译构建，当前最新版本 ${tag}。运行前请在本机准备好 Ego Lite 浏览器（未安装也可先体验离线模式）。`,
+      heroOsCta: (osName, tag, isFallback) =>
+        tag
+          ? isFallback
+            ? `下载 ${osName} 版 (${tag} · 上一可用版)`
+            : `下载 ${osName} 版 (${tag})`
+          : `下载 ${osName} 最新版`,
+      downloadLead: (tag, hasFallback) =>
+        `所有发行包均由 GitHub Actions 从公开源码自动编译构建，当前最新发行标签 ${tag}。${
+          hasFallback
+            ? "部分平台的最新构建仍在分平台发布中，对应平台保留上一可用版本并已在下方明确标注。"
+            : ""
+        }运行前请在本机准备好 Ego Lite 浏览器（未安装也可先体验离线模式）。`,
+      platformFallback: (tag, latest) =>
+        `上一可用版 ${tag} · ${latest} 该平台构建仍在发布中`,
+      platformUnavailable: (fallbackTag, latest) =>
+        `最新版暂未提供该平台构建 · 保留上一可用版 ${fallbackTag}${
+          latest ? `（最新标签 ${latest}）` : ""
+        }`,
+      offlineNote: (tag) =>
+        `无法刷新发布信息，当前显示上次可用版本 ${tag}。`,
       closeCta: (tag) => `前往 GitHub Releases 下载 ${tag}`,
       copied: "已复制",
       copyFailed: "请手动复制",
@@ -190,183 +226,416 @@ function highlightDetectedOs(osKey) {
   heroBtn.textContent = UI.osDownload[osKey] || UI.downloadLatest;
 }
 
-function compareSemverTag(a = "0.0.0", b = "0.0.0") {
-  const parse = (s) =>
-    String(s || "")
-      .trim()
-      .replace(/^v/i, "")
-      .split("-")[0]
-      .split(".")
-      .map((n) => Number.parseInt(n, 10) || 0);
-  const pa = parse(a);
-  const pb = parse(b);
-  for (let i = 0; i < 3; i += 1) {
-    if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
+const RELEASE_STATE_CACHE_KEY = "offerrouter_release_state_v3";
+const RELEASE_API_CACHE_KEY = "offerrouter_release_api_v3";
+const API_CACHE_TTL_MS = 5 * 60 * 1000;
+const API_FAILURE_BACKOFF_MS = 10 * 60 * 1000;
+const RELEASE_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+const RELEASE_FETCH_TIMEOUT_MS = 7000;
+
+let currentReleaseState = null;
+let releaseRefreshTimer = null;
+
+function getStaticFallbackTag() {
+  const card = document.querySelector("[data-platform][data-fallback-tag]");
+  return card?.dataset.fallbackTag || "v1.2.6";
+}
+
+function markStaticFallbackLinks() {
+  document.querySelectorAll("[data-asset-key]").forEach((a) => {
+    if (a.dataset.assetVersion) return;
+    const card = a.closest("[data-fallback-tag]");
+    if (card && card.dataset.fallbackTag) a.dataset.assetVersion = card.dataset.fallbackTag;
+  });
+  const heroBtn = document.getElementById("hero-os-download");
+  if (heroBtn && !heroBtn.dataset.assetVersion && heroBtn.dataset.fallbackTag) {
+    heroBtn.dataset.assetVersion = heroBtn.dataset.fallbackTag;
   }
-  return 0;
 }
 
-function formatSizeMb(bytes) {
-  if (!bytes || bytes <= 0) return "";
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+function setSyncNote(message) {
+  const note = document.getElementById("download-sync-note");
+  if (!note) return;
+  if (message) {
+    note.hidden = false;
+    note.textContent = message;
+  } else {
+    note.hidden = true;
+    note.textContent = "";
+  }
 }
 
-function applyReleasePayload(payload, osKey) {
-  if (!payload) return;
+function readCachedReleaseState() {
+  try {
+    const cached = JSON.parse(localStorage.getItem(RELEASE_STATE_CACHE_KEY) || "null");
+    if (!cached || typeof cached.ts !== "number") return null;
+    if (Date.now() - cached.ts > 7 * 24 * 60 * 60 * 1000) return null;
+    return ReleaseCore.normalizeSiteState(cached.state);
+  } catch {
+    return null;
+  }
+}
 
-  if (typeof payload.stars === "number") {
+function cacheReleaseState(state) {
+  try {
+    localStorage.setItem(RELEASE_STATE_CACHE_KEY, JSON.stringify({ ts: Date.now(), state }));
+  } catch {}
+}
+
+function readApiCache() {
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(RELEASE_API_CACHE_KEY) || "null");
+    return cached && typeof cached === "object" ? cached : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeApiCache(entry) {
+  try {
+    sessionStorage.setItem(RELEASE_API_CACHE_KEY, JSON.stringify(entry));
+  } catch {}
+}
+
+function trustedAssetFor(state, assetKey) {
+  const asset = ReleaseCore.getAsset(state, assetKey);
+  if (!asset) return null;
+  const pid = ReleaseCore.getPlatformForAssetKey(assetKey);
+  const platform = pid && state.platforms ? state.platforms[pid] : null;
+  if (!platform || !platform.tag) return null;
+  if (!ReleaseCore.isTrustedDownloadUrl(asset.url, platform.tag, state.repo || ReleaseCore.REPO, asset.name)) {
+    return null;
+  }
+  return { asset, platform, pid };
+}
+
+function applyReleaseState(state, osKey) {
+  if (!state) return;
+  currentReleaseState = state;
+
+  if (typeof state.stars === "number") {
     const starEl = document.getElementById("github-star-count");
-    if (starEl) starEl.textContent = `${payload.stars} Stars`;
+    if (starEl) starEl.textContent = `${state.stars} Stars`;
   }
 
-  const tag = payload.tag || "";
+  const tag = state.tag || "";
   const navBadge = document.getElementById("nav-version-badge");
-  if (navBadge && tag) {
-    navBadge.textContent = tag;
-  }
+  if (navBadge && tag) navBadge.textContent = tag;
 
-  const assets = Array.isArray(payload.assets) ? payload.assets : [];
-  const findAssetObj = (re) => assets.find((a) => a && re.test(a.name || "")) || null;
-  const fallbackUrl = payload.htmlUrl || payload.html_url || RELEASES_FALLBACK;
+  const platforms = state.platforms || {};
+  let anyFallback = false;
 
-  const matched = {
-    "win-setup": findAssetObj(/setup\.exe$/i),
-    "win-portable": findAssetObj(/portable.*\.exe$/i),
-    "win-msi": findAssetObj(/\.msi$/i),
-    "mac-arm": findAssetObj(/aarch64\.dmg$/i),
-    "mac-intel": findAssetObj(/x64\.dmg$/i),
-    "linux-appimage": findAssetObj(/\.AppImage$/i),
-    "linux-deb": findAssetObj(/\.deb$/i),
-  };
-
-  if (matched["win-setup"]?.size) {
-    const mb = formatSizeMb(matched["win-setup"].size);
+  const winSetup = trustedAssetFor(state, "win-setup");
+  if (winSetup && winSetup.asset.size) {
+    const mb = ReleaseCore.formatSizeMb(winSetup.asset.size);
     const factSize = document.getElementById("fact-size-val");
     if (factSize) factSize.textContent = mb;
     const heroMeta = document.getElementById("hero-release-meta");
-    if (heroMeta) {
-      heroMeta.textContent = UI.heroMeta(mb);
-    }
+    if (heroMeta) heroMeta.textContent = UI.heroMeta(mb);
   }
 
+  document.querySelectorAll("[data-platform]").forEach((card) => {
+    const pid = card.dataset.platform;
+    const platform = platforms[pid];
+    const fallbackTag = card.dataset.fallbackTag || getStaticFallbackTag();
+    const versionEl = card.querySelector("[data-platform-version]");
+    const statusEl = card.querySelector("[data-platform-status]");
+
+    if (platform && platform.tag) {
+      const isFallback = Boolean(tag && ReleaseCore.compareSemverTag(platform.tag, tag) < 0);
+      card.dataset.releaseState = isFallback ? "fallback" : "latest";
+      card.classList.toggle("is-fallback", isFallback);
+      if (versionEl) versionEl.textContent = platform.tag;
+      if (statusEl) {
+        statusEl.hidden = !isFallback;
+        statusEl.textContent = isFallback ? UI.platformFallback(platform.tag, tag) : "";
+      }
+      if (isFallback) anyFallback = true;
+    } else {
+      card.dataset.releaseState = "fallback";
+      card.classList.add("is-fallback");
+      if (versionEl && fallbackTag) versionEl.textContent = fallbackTag;
+      if (statusEl) {
+        statusEl.hidden = false;
+        statusEl.textContent = UI.platformUnavailable(fallbackTag, tag);
+      }
+      anyFallback = true;
+    }
+  });
+
   document.querySelectorAll("[data-asset-key]").forEach((a) => {
-    const item = matched[a.dataset.assetKey];
-    a.href = item?.url || item?.browser_download_url || fallbackUrl;
-    if (a.dataset.assetKey === "win-setup" && item?.size) {
-      a.textContent = UI.winSetupCta(formatSizeMb(item.size));
+    const resolved = trustedAssetFor(state, a.dataset.assetKey);
+    if (resolved) {
+      a.href = resolved.asset.url;
+      a.dataset.assetVersion = resolved.platform.tag;
+      if (resolved.asset.sha256) a.dataset.sha256 = resolved.asset.sha256;
+      else delete a.dataset.sha256;
+      a.removeAttribute("aria-disabled");
+      a.classList.remove("is-unavailable");
+    } else {
+      const card = a.closest("[data-fallback-tag]");
+      if (card && card.dataset.fallbackTag) a.dataset.assetVersion = card.dataset.fallbackTag;
     }
   });
 
   document.querySelectorAll("[data-spec-name]").forEach((el) => {
-    const item = matched[el.dataset.specName];
-    if (item?.name) el.textContent = item.name;
+    const resolved = trustedAssetFor(state, el.dataset.specName);
+    if (resolved && resolved.asset.name) el.textContent = resolved.asset.name;
   });
 
   document.querySelectorAll("[data-spec-size]").forEach((el) => {
-    const item = matched[el.dataset.specSize];
-    if (item?.size) {
-      el.textContent = UI.specSize(
-        formatSizeMb(item.size),
-        el.dataset.specSize === "win-portable"
-      );
+    const key = el.dataset.specSize;
+    const resolved = trustedAssetFor(state, key);
+    if (resolved && resolved.asset.size) {
+      el.textContent = UI.specSize(ReleaseCore.formatSizeMb(resolved.asset.size), key === "win-portable");
     }
   });
 
   const heroBtn = document.getElementById("hero-os-download");
   if (heroBtn) {
-    const osItem =
-      osKey === "macos"
-        ? matched["mac-arm"]
-        : osKey === "linux"
-          ? matched["linux-appimage"]
-          : matched["win-setup"];
+    const pid = ReleaseCore.getPlatformForOs(osKey);
+    const def = ReleaseCore.getPlatform(pid);
+    const platform = platforms[pid];
+    const resolved = platform && def ? trustedAssetFor(state, def.primary) : null;
     const osName = osKey === "macos" ? "macOS" : osKey === "linux" ? "Linux" : "Windows";
-    heroBtn.href = osItem?.url || osItem?.browser_download_url || fallbackUrl;
-    heroBtn.textContent = UI.heroOsCta(osName, tag);
+    const fallbackTag = heroBtn.dataset.fallbackTag || getStaticFallbackTag();
+    if (platform && platform.tag && resolved) {
+      const isFallback = Boolean(tag && ReleaseCore.compareSemverTag(platform.tag, tag) < 0);
+      heroBtn.href = resolved.asset.url;
+      heroBtn.textContent = UI.heroOsCta(osName, platform.tag, isFallback);
+      heroBtn.dataset.assetVersion = platform.tag;
+      heroBtn.dataset.releaseState = isFallback ? "fallback" : "latest";
+      heroBtn.classList.toggle("is-fallback", isFallback);
+    } else {
+      heroBtn.textContent = UI.heroOsCta(osName, fallbackTag, true);
+      heroBtn.dataset.assetVersion = fallbackTag;
+      heroBtn.dataset.releaseState = "fallback";
+      heroBtn.classList.add("is-fallback");
+    }
   }
 
   const lead = document.getElementById("download-version-lead");
-  if (lead && tag) {
-    lead.textContent = UI.downloadLead(tag);
-  }
+  if (lead && tag) lead.textContent = UI.downloadLead(tag, anyFallback);
+
+  const repo = state.repo || ReleaseCore.REPO;
+  const trustedHtmlUrl =
+    state.html_url && ReleaseCore.isTrustedReleasePageUrl(state.html_url, tag, repo)
+      ? state.html_url
+      : ReleaseCore.RELEASES_FALLBACK;
 
   const closeCta = document.getElementById("close-release-cta");
   if (closeCta) {
-    closeCta.href = fallbackUrl;
+    closeCta.href = trustedHtmlUrl;
     if (tag) closeCta.textContent = UI.closeCta(tag);
+  }
+
+  document.querySelectorAll("[data-release-tag-link]").forEach((a) => {
+    a.href = trustedHtmlUrl;
+  });
+}
+
+function acceptReleaseState(incoming, osKey) {
+  if (!incoming) return false;
+  let nextState = incoming;
+  if (currentReleaseState) {
+    const merged = ReleaseCore.mergeSiteState(currentReleaseState, incoming);
+    if (!merged.ok) return false;
+    nextState = merged.state;
+    if (merged.changed) applyReleaseState(nextState, osKey);
+  } else {
+    applyReleaseState(nextState, osKey);
+  }
+  currentReleaseState = nextState;
+  cacheReleaseState(nextState);
+  setSyncNote("");
+  return true;
+}
+
+async function fetchSameOriginRelease() {
+  try {
+    const res = await fetch("./release.json", { cache: "no-cache", credentials: "same-origin" });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return ReleaseCore.normalizeSiteState(data);
+  } catch {
+    return null;
   }
 }
 
-async function hydrateGitHubData(osKey) {
-  let manifestPayload = null;
-
-  // 1. Primary: same-origin release.json (synced automatically by GitHub Actions; zero API rate limits / zero CORS)
+async function fetchWithTimeout(url, opts = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), RELEASE_FETCH_TIMEOUT_MS);
   try {
-    const localRes = await fetch("./release.json", { cache: "no-cache" });
-    if (localRes.ok) {
-      const data = await localRes.json();
-      manifestPayload = {
-        stars: typeof data.stars === "number" ? data.stars : null,
-        tag: data.tag || (data.version ? `v${data.version}` : ""),
-        htmlUrl: data.html_url || RELEASES_FALLBACK,
-        assets: Array.isArray(data.assets) ? data.assets : [],
-      };
-      applyReleasePayload(manifestPayload, osKey);
-    }
-  } catch {}
+    return await fetch(url, { ...opts, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
-  // 2. Opportunistic live refresh via GitHub REST API (gracefully ignored on HTTP 403 rate limit)
-  const CACHE_KEY = "offerrouter_gh_cache_v2";
-  let livePayload = null;
-  try {
-    const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
-    if (cached && Date.now() - cached.ts < 10 * 60 * 1000) {
-      livePayload = cached.data;
-    }
-  } catch {}
-
-  if (!livePayload) {
-    try {
-      const [repoRes, relRes] = await Promise.all([
-        fetch(`https://api.github.com/repos/${REPO}`, { headers: { Accept: "application/vnd.github+json" } }),
-        fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: "application/vnd.github+json" } }),
-      ]);
-      const repoJson = repoRes.ok ? await repoRes.json() : null;
-      const relJson = relRes.ok ? await relRes.json() : null;
-      if (repoJson || relJson) {
-        livePayload = {
-          stars: typeof repoJson?.stargazers_count === "number" ? repoJson.stargazers_count : null,
-          tag: relJson?.tag_name || "",
-          htmlUrl: relJson?.html_url || "",
-          assets: Array.isArray(relJson?.assets)
-            ? relJson.assets.map((a) => ({ name: a.name, size: a.size, url: a.browser_download_url }))
-            : [],
-        };
-        try {
-          sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: livePayload }));
-        } catch {}
+async function refreshFromGitHubApi(osKey) {
+  const cache = readApiCache();
+  if (cache) {
+    if (typeof cache.backoffUntil === "number" && cache.backoffUntil > Date.now()) return false;
+    if (cache.data && typeof cache.ts === "number" && Date.now() - cache.ts < API_CACHE_TTL_MS) {
+      const cachedCandidate = ReleaseCore.normalizeManifest(cache.data.manifest, {
+        expectedTag: cache.data.tag,
+      });
+      if (cachedCandidate.ok) {
+        const merged = ReleaseCore.mergeReleaseState(currentReleaseState, cachedCandidate, {
+          releaseMeta: cache.data.releaseMeta,
+        });
+        if (merged.ok) {
+          if (merged.changed) applyReleaseState(merged.state, osKey);
+          currentReleaseState = merged.state;
+          cacheReleaseState(merged.state);
+          setSyncNote("");
+          return true;
+        }
       }
-    } catch {
-      return;
     }
   }
 
-  if (!livePayload) return;
+  let relRes;
+  let repoRes = null;
+  try {
+    const [rel, repo] = await Promise.all([
+      fetchWithTimeout(`https://api.github.com/repos/${ReleaseCore.REPO}/releases/latest`, {
+        headers: { Accept: "application/vnd.github+json" },
+        credentials: "omit",
+        cache: "no-store",
+      }),
+      fetchWithTimeout(`https://api.github.com/repos/${ReleaseCore.REPO}`, {
+        headers: { Accept: "application/vnd.github+json" },
+        credentials: "omit",
+        cache: "no-store",
+      }).catch(() => null),
+    ]);
+    relRes = rel;
+    repoRes = repo;
+  } catch {
+    writeApiCache({ ts: 0, data: null, backoffUntil: Date.now() + API_FAILURE_BACKOFF_MS });
+    return false;
+  }
 
-  const merged = {
-    stars: typeof livePayload.stars === "number" ? livePayload.stars : manifestPayload?.stars ?? null,
-    tag: manifestPayload?.tag || "",
-    htmlUrl: manifestPayload?.htmlUrl || RELEASES_FALLBACK,
-    assets: manifestPayload?.assets || [],
+  if (!relRes || !relRes.ok) {
+    let backoffMs = API_FAILURE_BACKOFF_MS;
+    const reset = Number(relRes?.headers?.get("x-ratelimit-reset"));
+    if (Number.isFinite(reset) && reset > 0) {
+      backoffMs = Math.min(Math.max(reset * 1000 - Date.now(), 60 * 1000), 30 * 60 * 1000);
+    }
+    writeApiCache({ ts: 0, data: null, backoffUntil: Date.now() + backoffMs });
+    return false;
+  }
+
+  let relJson;
+  try {
+    relJson = await relRes.json();
+  } catch {
+    return false;
+  }
+  const tag = ReleaseCore.normalizeTag(relJson?.tag_name || relJson?.tag || "");
+  if (!ReleaseCore.isValidTag(tag)) return false;
+
+  // The public API is only used to locate the release-published latest.json.
+  // Its raw asset list must never populate or overwrite download links.
+  const manifestAsset = Array.isArray(relJson.assets)
+    ? relJson.assets.find((a) => a && a.name === "latest.json")
+    : null;
+  const manifestUrl = manifestAsset?.browser_download_url || "";
+  if (!ReleaseCore.isTrustedManifestUrl(manifestUrl, tag, ReleaseCore.REPO)) {
+    writeApiCache({ ts: Date.now(), data: null, backoffUntil: Date.now() + 2 * 60 * 1000 });
+    return false;
+  }
+
+  let manifestRaw;
+  try {
+    const manifestRes = await fetchWithTimeout(manifestUrl, {
+      headers: { Accept: "application/json" },
+      credentials: "omit",
+      cache: "no-store",
+    });
+    if (!manifestRes.ok) return false;
+    manifestRaw = await manifestRes.json();
+  } catch {
+    // CORS/network failure: same-origin release.json + scheduled workflow compensate.
+    writeApiCache({ ts: 0, data: null, backoffUntil: Date.now() + API_FAILURE_BACKOFF_MS });
+    return false;
+  }
+
+  const candidate = ReleaseCore.normalizeManifest(manifestRaw, { expectedTag: tag });
+  if (!candidate.ok) return false;
+
+  let repoJson = null;
+  if (repoRes && repoRes.ok) {
+    try {
+      repoJson = await repoRes.json();
+    } catch {}
+  }
+  const releaseMeta = {
+    tag: candidate.tag,
+    name: relJson.name || candidate.name,
+    published_at: relJson.published_at || candidate.published_at,
+    html_url:
+      relJson.html_url || candidate.html_url || `https://github.com/${ReleaseCore.REPO}/releases/tag/${candidate.tag}`,
+    body: typeof relJson.body === "string" ? relJson.body.slice(0, 4000) : candidate.body,
+    stars:
+      typeof repoJson?.stargazers_count === "number"
+        ? repoJson.stargazers_count
+        : currentReleaseState?.stars ?? candidate.stars,
+    manifestUrl,
   };
 
-  if (livePayload.tag && (!merged.tag || compareSemverTag(livePayload.tag, merged.tag) >= 0)) {
-    merged.tag = livePayload.tag;
-    merged.htmlUrl = livePayload.htmlUrl || merged.htmlUrl;
-    if (livePayload.assets.length > 0) merged.assets = livePayload.assets;
+  const merged = ReleaseCore.mergeReleaseState(currentReleaseState, candidate, { releaseMeta });
+  if (!merged.ok) return false;
+
+  writeApiCache({
+    ts: Date.now(),
+    data: { tag: candidate.tag, manifest: manifestRaw, releaseMeta },
+    backoffUntil: 0,
+  });
+  if (merged.changed) applyReleaseState(merged.state, osKey);
+  currentReleaseState = merged.state;
+  cacheReleaseState(merged.state);
+  setSyncNote("");
+  return true;
+}
+
+async function refreshReleaseData(osKey) {
+  if (document.visibilityState && document.visibilityState !== "visible") return;
+  if (typeof navigator.onLine === "boolean" && !navigator.onLine) return;
+  const localState = await fetchSameOriginRelease();
+  if (localState) acceptReleaseState(localState, osKey);
+  await refreshFromGitHubApi(osKey);
+}
+
+function startReleaseBackgroundRefresh(osKey) {
+  if (releaseRefreshTimer) return;
+  releaseRefreshTimer = setInterval(() => {
+    refreshReleaseData(osKey);
+  }, RELEASE_REFRESH_INTERVAL_MS);
+  window.addEventListener("online", () => {
+    refreshReleaseData(osKey);
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refreshReleaseData(osKey);
+  });
+}
+
+async function hydrateReleaseData(osKey) {
+  const cached = readCachedReleaseState();
+  if (cached) {
+    currentReleaseState = cached;
+    applyReleaseState(cached, osKey);
   }
 
-  applyReleasePayload(merged, osKey);
+  const localState = await fetchSameOriginRelease();
+  const localAccepted = localState ? acceptReleaseState(localState, osKey) : false;
+  if (!localAccepted) {
+    setSyncNote(UI.offlineNote(currentReleaseState?.tag || getStaticFallbackTag()));
+  }
+
+  await refreshFromGitHubApi(osKey);
+  startReleaseBackgroundRefresh(osKey);
 }
 
 /* --------------------------------------------------------------------------
@@ -1054,8 +1323,9 @@ initThemeToggle();
 initHeroStageSwitcher();
 initWorkflowShowcase();
 highlightDetectedOs(osKey);
+markStaticFallbackLinks();
 initRouterSimulator();
 initCopyButtons();
 initFaqToggleAll();
 initScrollReveal();
-hydrateGitHubData(osKey);
+hydrateReleaseData(osKey);

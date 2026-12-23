@@ -1457,6 +1457,74 @@ h1, h2, h3 {
 .dl-spec-list code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color: var(--ink-full);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.dl-spec-list li {
+  overflow-wrap: anywhere;
+}
+
+.dl-card-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dl-version {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-control);
+  border: 1px solid var(--border-line);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.dl-featured.is-fallback,
+.dl-row.is-fallback {
+  border-color: var(--yellow-border);
+}
+
+.dl-featured.is-fallback .dl-version,
+.dl-row.is-fallback .dl-version {
+  background: var(--yellow-bg);
+  border-color: var(--yellow-border);
+  color: var(--yellow-ink);
+}
+
+.dl-featured p.dl-status,
+.dl-row p.dl-status {
+  margin: 0;
+  padding: 8px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--yellow-border);
+  background: var(--yellow-bg);
+  color: var(--yellow-ink);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.dl-featured p.dl-status[hidden],
+.dl-row p.dl-status[hidden],
+.dl-sync-note[hidden] {
+  display: none;
+}
+
+.dl-sync-note {
+  margin: 0 0 16px;
+  padding: 10px 13px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--accent-soft);
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
 }
 
 .dl-others {
@@ -1795,5 +1863,29 @@ h1, h2, h3 {
   }
   .footer-right {
     text-align: left;
+  }
+  .dl-featured {
+    padding: 22px 18px;
+  }
+  .dl-row {
+    padding: 20px 18px;
+  }
+  .dl-links {
+    gap: 12px;
+  }
+  .dl-links .btn-primary {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+  .dl-version {
+    white-space: normal;
+  }
+  .code-panel pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .code-panel code {
+    word-break: break-word;
   }
 }

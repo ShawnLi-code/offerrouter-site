@@ -2,17 +2,20 @@ name: Sync Latest OfferRouter Release
 
 on:
   schedule:
-    - cron: "0 */6 * * *"
+    # Background compensation for per-platform staged releases. The main repo
+    # updates each tag's latest.json as platform groups complete.
+    - cron: "*/20 * * * *"
   workflow_dispatch:
   repository_dispatch:
     types: [offerrouter-release]
 
 permissions:
   contents: write
+  pages: write
 
 concurrency:
   group: sync-offerrouter-release
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   sync:
@@ -21,115 +24,15 @@ jobs:
       - name: Checkout site repository
         uses: actions/checkout@v7
 
-      - name: Fetch latest release metadata from ShawnLi-code/OfferRouter
+      - name: Sync release.json from trusted latest.json manifest
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           EVENT_NAME: ${{ github.event_name }}
-        run: |
-          node - <<'EOF'
-          const fs = require("node:fs");
-
-          const REPO = "ShawnLi-code/OfferRouter";
-          const headers = {
-            Accept: "application/vnd.github+json",
-            "User-Agent": "offerrouter-site-sync/1.0",
-            Authorization: `Bearer ${process.env.GH_TOKEN}`,
-          };
-
-          async function fetchWithRetry(url, opts, attempts = 3) {
-            let lastRes = null;
-            let lastErr = null;
-            for (let i = 0; i < attempts; i += 1) {
-              try {
-                const res = await fetch(url, opts);
-                if (res.ok || (res.status < 500 && res.status !== 429)) return res;
-                lastRes = res;
-              } catch (err) {
-                lastErr = err;
-              }
-              await new Promise((r) => setTimeout(r, 2000 * (i + 1)));
-            }
-            if (lastRes) return lastRes;
-            throw lastErr || new Error(`Failed to fetch ${url}`);
-          }
-
-          async function main() {
-            const [repoRes, relRes] = await Promise.all([
-              fetchWithRetry(`https://api.github.com/repos/${REPO}`, { headers }),
-              fetchWithRetry(`https://api.github.com/repos/${REPO}/releases/latest`, { headers }),
-            ]);
-            const repo = repoRes.ok ? await repoRes.json() : {};
-            let rel = null;
-            if (!relRes.ok) {
-              const fallbackRes = await fetchWithRetry(
-                `https://github.com/${REPO}/releases/latest/download/latest.json`,
-                { headers: { Accept: "application/json", "User-Agent": "offerrouter-site-sync/1.0" } }
-              );
-              if (!fallbackRes.ok) {
-                const msg = `Failed to fetch latest release: HTTP ${relRes.status} (manifest fallback HTTP ${fallbackRes.status})`;
-                if (process.env.EVENT_NAME === "schedule") {
-                  console.log(`::warning::Transient upstream error during scheduled sync (${msg}); skipping this cycle.`);
-                  return;
-                }
-                throw new Error(msg);
-              }
-              rel = await fallbackRes.json();
-            } else {
-              rel = await relRes.json();
-            }
-
-            const tag = String(rel.tag_name || rel.tag || "").trim();
-            if (!tag) throw new Error("Empty tag_name in latest release");
-            const version = tag.replace(/^v/i, "");
-
-            const assets = (Array.isArray(rel.assets) ? rel.assets : [])
-              .filter((a) => a && a.name && a.name !== "latest.json" && (a.browser_download_url || a.url))
-              .map((a) => {
-                const dlUrl = a.browser_download_url || a.url;
-                const rawDigest = String(a.digest || "");
-                const sha256 = a.sha256 || (rawDigest.startsWith("sha256:") ? rawDigest.slice(7) : "");
-                return {
-                  name: a.name,
-                  size: Number(a.size || 0),
-                  url: dlUrl,
-                  browser_download_url: dlUrl,
-                  ...(sha256 ? { sha256 } : {}),
-                };
-              });
-
-            const manifest = {
-              repo: REPO,
-              tag,
-              version,
-              name: rel.name || `OfferRouter ${tag}`,
-              published_at: rel.published_at || "",
-              html_url: rel.html_url || `https://github.com/${REPO}/releases/tag/${tag}`,
-              stars: typeof repo.stargazers_count === "number" ? repo.stargazers_count : null,
-              body: String(rel.body || "").slice(0, 4000),
-              assets,
-            };
-
-            const nextJson = JSON.stringify(manifest, null, 2) + "\n";
-            const prevJson = fs.existsSync("release.json") ? fs.readFileSync("release.json", "utf8") : "";
-            if (nextJson !== prevJson) {
-              fs.writeFileSync("release.json", nextJson, "utf8");
-              console.log(`Updated release.json -> ${tag} (${assets.length} assets, stars=${manifest.stars})`);
-            } else {
-              console.log(`release.json already up to date (${tag})`);
-            }
-          }
-
-          main().catch((err) => {
-            if (process.env.EVENT_NAME === "schedule") {
-              console.log(`::warning::Transient scheduled sync error (${err?.message || err}); skipping this cycle.`);
-              process.exit(0);
-            }
-            console.error(err);
-            process.exit(1);
-          });
-          EOF
+        run: node scripts/sync-release.js
 
       - name: Commit and push if release.json changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if git diff --quiet release.json; then
             echo "No release changes detected."
@@ -141,3 +44,5 @@ jobs:
           git add release.json
           git commit -m "chore(site): sync release manifest to ${TAG}"
           git push
+          # Pushes made with GITHUB_TOKEN do not trigger a branch-based Pages build.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
