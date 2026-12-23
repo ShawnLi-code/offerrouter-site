@@ -39,7 +39,7 @@
       <a class="brand-mark" href="#top" aria-label="OfferRouter 首页">
         <img src="assets/logo.png" alt="" width="28" height="28" />
         <span>OfferRouter</span>
-        <span class="brand-badge" id="nav-version-badge">v1.2.5</span>
+        <span class="brand-badge" id="nav-version-badge">v1.2.6</span>
       </a>
 
       <nav class="site-nav" aria-label="主导航">
@@ -116,7 +116,7 @@
             <a
               class="btn-primary"
               id="hero-os-download"
-              href="https://github.com/ShawnLi-code/OfferRouter/releases/tag/v1.2.5"
+              href="https://github.com/ShawnLi-code/OfferRouter/releases/tag/v1.2.6"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -268,8 +268,8 @@
                 <dd>同公司多岗位自动复用已核验背调报告，不重复消耗检索额度与模型 Token。</dd>
               </div>
               <div>
-                <dt>按需显示岗位快捷筛选</dt>
-                <dd>在偏好设置中选择是否显示「有客户公司」和「理想薪资」，也可以自己设定高分下限。隐藏快捷筛选时，对应条件会自动取消。</dd>
+                <dt>精简筛选与按需快捷筛选</dt>
+                <dd>筛选抽屉内联显示「未启用筛选条件 / 已启用 N 项条件」与「完成」按钮，筛选按钮同步提示启用项数。仍可在偏好设置中选择是否显示「有客户公司」和「理想薪资」，也可以自己设定高分下限；隐藏快捷筛选时，对应条件会自动取消。</dd>
               </div>
             </dl>
           </div>
@@ -293,8 +293,20 @@
             </p>
             <dl class="plain-specs">
               <div>
-                <dt>本轮自动首招呼（可选，默认关闭）</dt>
-                <dd>在桌面端手动发起巡检或单关键词快采时，可逐轮勾选「本轮自动首招呼」并二次确认。需配置 Node.js、OfferRouter AI CLI 和 group/free 路由。仅处理本轮新入库、符合所选城市、岗位关键词与薪资条件的 BOSS 全职岗位，需通过筛选、匹配、薪资区间、风险、黑名单、去重与账号核验。只发送文字招呼，不附简历，发送间隔 180 秒；重复或已有沟通记录的岗位跳过，遇风控、限额、状态不明或结果无法确认立即停止，也可随时跳过或停止本轮。CLI / MCP 与定时巡检不会触发。</dd>
+                <dt>紧凑巡检配置，单词快采与常规巡检分开</dt>
+                <dd>巡检配置抽屉顶部切换「常规巡检」与「单词快采」：常规巡检保留多关键词勾选，城市与每词上限前置，HR 活跃度、采集账号与新岗 AI 策略收进可折叠的「高级选项」；单词快采仅按单个关键词采集 Boss 直聘并提供常用词快捷填入，不改动常规巡检的关键词与渠道。</dd>
+              </div>
+              <div>
+                <dt>本轮自动首招呼（默认关闭，仅本轮有效）</dt>
+                <dd>在桌面端手动发起巡检或单关键词快采时，可逐轮手动勾选「本轮自动首招呼」并二次确认。每次默认关闭，切换页签、收起抽屉或开始后自动复位，不记忆也不沿用上一轮。需配置 Node.js、OfferRouter AI CLI 和 group/free 路由。仅处理本轮新入库、符合所选城市、岗位关键词与薪资条件的 BOSS 全职岗位，需通过筛选、匹配、薪资区间、风险、黑名单、去重与账号核验。只发送文字招呼，不附简历，发送间隔 180 秒；重复或已有沟通记录的岗位跳过，遇风控、限额、状态不明或结果无法确认立即停止，也可随时跳过或停止本轮。CLI / MCP 与定时巡检不会触发。</dd>
+              </div>
+              <div>
+                <dt>「更多」菜单手动补录</dt>
+                <dd>岗位工具栏新增「更多」菜单，「手动补录岗位」收进其中，可收录官网、智联或内推岗位并立即算分背调；同一菜单还提供「保存默认」，将当前巡检词保存为默认。</dd>
+              </div>
+              <div>
+                <dt>隐藏正常关闭日志</dt>
+                <dd>实时日志仅过滤整行形如 <code>[211 "official-contact-…" closed]</code> 的正常关闭记录；失败、超时、格式不完整、验证提示与其他日志继续显示。</dd>
               </div>
               <div>
                 <dt>回复建议更严谨</dt>
@@ -470,7 +482,7 @@
         <div class="cli-split reveal-item">
           <div class="cli-copy">
             <h3>用 CLI 和 MCP 接入 AI 助手</h3>
-            <p>从 <a class="text-link" href="https://github.com/ShawnLi-code/OfferRouter/releases/tag/v1.2.5">GitHub Releases</a> 单独下载对应系统的 OfferRouter-AI 工具包。运行 offerrouter list 查看 61 个操作，或用 offerrouter mcp 连接 AI 客户端。五平台搜岗可按渠道查看结果；批量投递与聊天批次默认只返回预览，需由调用方核对范围并授权后执行，保留账号、简历、历史去重与平台风险核验，遇到验证、限额、新回复或结果不明时暂停。<a class="text-link" href="https://github.com/ShawnLi-code/OfferRouter/blob/main/AI.md">查看接入指南</a></p>
+            <p>从 <a class="text-link" href="https://github.com/ShawnLi-code/OfferRouter/releases/tag/v1.2.6">GitHub Releases</a> 单独下载对应系统的 OfferRouter-AI 工具包。运行 offerrouter list 查看 61 个操作，或用 offerrouter mcp 连接 AI 客户端。五平台搜岗可按渠道查看结果；批量投递与聊天批次默认只返回预览，需由调用方核对范围并授权后执行，保留账号、简历、历史去重与平台风险核验，遇到验证、限额、新回复或结果不明时暂停。<a class="text-link" href="https://github.com/ShawnLi-code/OfferRouter/blob/main/AI.md">查看接入指南</a></p>
             <div class="code-panel">
               <div class="code-head">
                 <span>AI CLI 操作目录与参数</span>
@@ -559,7 +571,7 @@ offerrouter describe search</code></pre>
           <span class="section-kicker reveal-item">开源发行版</span>
           <h2 id="download-heading" class="reveal-item">三端原生下载，开箱即用</h2>
           <p class="section-lead reveal-item" id="download-version-lead">
-            所有发行包均由 GitHub Actions 从公开源码自动编译构建，当前最新版本 v1.2.5。运行前请在本机准备好 Ego Lite 浏览器（未安装也可先体验离线模式）。
+            所有发行包均由 GitHub Actions 从公开源码自动编译构建，当前最新版本 v1.2.6。运行前请在本机准备好 Ego Lite 浏览器（未安装也可先体验离线模式）。
           </p>
         </div>
 
@@ -572,14 +584,14 @@ offerrouter describe search</code></pre>
               </div>
               <p>提供轻量级标准安装程序、MSI 与单文件便携版，静态内置 SQLite 引擎，双击即用，并支持软件内一键热更新与真实更新日志预览。</p>
               <ul class="dl-spec-list">
-                <li>标准安装程序：<code data-spec-name="win-setup">OfferRouter_1.2.5_x64-setup.exe</code><span data-spec-size="win-setup">（约 6.5 MB）</span></li>
+                <li>标准安装程序：<code data-spec-name="win-setup">OfferRouter_1.2.6_x64-setup.exe</code><span data-spec-size="win-setup">（约 6.5 MB）</span></li>
                 <li>便携单文件：<code data-spec-name="win-portable">OfferRouter-portable-x64.exe</code><span data-spec-size="win-portable">（免安装）</span></li>
-                <li>企业部署包：<code data-spec-name="win-msi">OfferRouter_1.2.5_x64_en-US.msi</code><span data-spec-size="win-msi">（约 9.9 MB）</span></li>
+                <li>企业部署包：<code data-spec-name="win-msi">OfferRouter_1.2.6_x64_en-US.msi</code><span data-spec-size="win-msi">（约 9.9 MB）</span></li>
               </ul>
             </div>
             <div class="dl-links">
-              <a class="btn-primary dl-primary" data-asset-key="win-setup" href="https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter_1.2.5_x64-setup.exe" target="_blank" rel="noopener noreferrer">下载安装包 (.exe)</a>
-              <a class="text-link" data-asset-key="win-portable" href="https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter-portable-x64.exe" target="_blank" rel="noopener noreferrer">单文件便携版</a>
+              <a class="btn-primary dl-primary" data-asset-key="win-setup" href="https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter_1.2.6_x64-setup.exe" target="_blank" rel="noopener noreferrer">下载安装包 (.exe)</a>
+              <a class="text-link" data-asset-key="win-portable" href="https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter-portable-x64.exe" target="_blank" rel="noopener noreferrer">单文件便携版</a>
             </div>
           </div>
 
@@ -593,8 +605,8 @@ offerrouter describe search</code></pre>
                 <p>原生适配 Apple Silicon（M1–M4）与 Intel 芯片。</p>
               </div>
               <div class="dl-links">
-                <a class="btn-primary dl-primary" data-asset-key="mac-arm" href="https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter_1.2.5_aarch64.dmg" target="_blank" rel="noopener noreferrer">Apple Silicon (.dmg)</a>
-                <a class="text-link" data-asset-key="mac-intel" href="https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter_1.2.5_x64.dmg" target="_blank" rel="noopener noreferrer">Intel (.dmg)</a>
+                <a class="btn-primary dl-primary" data-asset-key="mac-arm" href="https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter_1.2.6_aarch64.dmg" target="_blank" rel="noopener noreferrer">Apple Silicon (.dmg)</a>
+                <a class="text-link" data-asset-key="mac-intel" href="https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter_1.2.6_x64.dmg" target="_blank" rel="noopener noreferrer">Intel (.dmg)</a>
               </div>
             </div>
 
@@ -607,8 +619,8 @@ offerrouter describe search</code></pre>
                 <p>提供 Debian/Ubuntu .deb、全发行版 AppImage 与独立命令行二进制。</p>
               </div>
               <div class="dl-links">
-                <a class="btn-primary dl-primary" data-asset-key="linux-appimage" href="https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter_1.2.5_amd64.AppImage" target="_blank" rel="noopener noreferrer">下载 AppImage</a>
-                <a class="text-link" data-asset-key="linux-deb" href="https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter_1.2.5_amd64.deb" target="_blank" rel="noopener noreferrer">Debian / Ubuntu (.deb)</a>
+                <a class="btn-primary dl-primary" data-asset-key="linux-appimage" href="https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter_1.2.6_amd64.AppImage" target="_blank" rel="noopener noreferrer">下载 AppImage</a>
+                <a class="text-link" data-asset-key="linux-deb" href="https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter_1.2.6_amd64.deb" target="_blank" rel="noopener noreferrer">Debian / Ubuntu (.deb)</a>
               </div>
             </div>
           </div>
@@ -691,7 +703,7 @@ offerrouter describe search</code></pre>
           </details>
 
           <details>
-            <summary>可以从旧版 0.7.x 或 1.0.x 无损升级到 v1.2.5 最新版吗？</summary>
+            <summary>可以从旧版 0.7.x 或 1.0.x 无损升级到 v1.2.6 最新版吗？</summary>
             <div class="details-body">
               <p>可以。v1.x 纯 Rust 引擎完整向下兼容历史 <code>router.db</code> 与 <code>resume-assets/meta.json</code>，并支持黑金曜石 / 暖铂浅色 / 曜石三套高定主题随时切换。大版本升级前建议顺手备份一次本地 <code>data/</code> 目录，升级后全部历史岗位、收藏、黑名单、简历与投递记录会自动保留。</p>
             </div>
@@ -710,7 +722,7 @@ offerrouter describe search</code></pre>
           <a
             class="btn-primary"
             id="close-release-cta"
-            href="https://github.com/ShawnLi-code/OfferRouter/releases/tag/v1.2.5"
+            href="https://github.com/ShawnLi-code/OfferRouter/releases/tag/v1.2.6"
             target="_blank"
             rel="noopener noreferrer"
           >

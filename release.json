@@ -1,96 +1,82 @@
 {
   "repo": "ShawnLi-code/OfferRouter",
-  "tag": "v1.2.5",
-  "version": "1.2.5",
-  "name": "OfferRouter v1.2.5",
-  "published_at": "2026-12-23T07:31:34Z",
-  "html_url": "https://github.com/ShawnLi-code/OfferRouter/releases/tag/v1.2.5",
+  "tag": "v1.2.6",
+  "version": "1.2.6",
+  "name": "OfferRouter v1.2.6",
+  "published_at": "2026-12-23T09:29:30Z",
+  "html_url": "https://github.com/ShawnLi-code/OfferRouter/releases/tag/v1.2.6",
   "stars": 5,
-  "body": "## OfferRouter v1.2.5\n\n### Added\n- 桌面端巡检或手动搜索 BOSS 岗位时可勾选「本轮自动首招呼」（一次性，默认关闭）。需配置 Node.js、OfferRouter AI CLI 和 group/free 路由。仅对本轮新增且符合筛选条件的 BOSS 岗位发送纯文字首招呼，不附简历；开始前需确认，执行中可跳过或停止，仅桌面端入口可用。\n- 会话工具支持只读查看智联、猎聘、牛客、前程无忧当前页可见收件箱，不点击、不翻页、不写入；读取已选会话时返回图片/PDF 附件控件状态，无法确认列表或会话标识时返回未就绪并停止。\n\n### Fixed\n- 建议回复读取完整会话（含索要简历、附件和送达回执），忽略平台竞争力 PK 卡片；历史不完整或超过长度上限时暂停并提示人工核对，不再截断后拟稿。\n- 建议回复严格依据本次输入的岗位、简历和对话生成并校验，过滤虚构公司/经历及无回执却声称简历已发送、已送达的话术；兜底话术改为不承诺未确认的到岗时间、薪资或附件动作。\n- 修复 BOSS 回复发送前未核对页面快照的问题：发送图片、填写和提交文字前均重新核对账号、岗位、会话、弹窗和回执，页面变化时停止。\n- 修复 BOSS 会话同步未保留完整消息、附件、回执和自动招呼标识的问题；未核实完整历史或唯一简历送达回执时停止发送文字。\n- 修复多平台会话工具对账号、岗位、会话标识和消息快照的核对：自动招呼不计作 HR 回复，附件发送须检测到唯一空闲控件并核验送达/已读回执，否则停止。\n- 修复智联未读角标或系统预览被误判为 HR 回复的问题，仅在确认最后一条消息来自 HR 时标记已回复和新回复。\n\n### 下载对应安装包\n- **Windows (x64)**：`*-setup.exe`（安装包）、`*.msi` 或 `OfferRouter-portable-x64.exe`（单文件便携版）\n- **macOS (Apple Silicon / Intel)**：`*aarch64.dmg` / `*x64.dmg`（首次打开若提示未签名可执行 `xattr -cr /Applications/OfferRouter.app`）\n- **Linux (x64)**：`*.AppImage`、`*.deb` 或 `OfferRouter-linux-x64`\n",
+  "body": "### Changed\r\n- 巡检配置改为紧凑布局，常规巡检与单词快采拆分为独立标签页：「常规巡检」保留巡检词、渠道与高级选项；「单词快采」仅针对 BOSS 单关键词，不修改巡检词和渠道勾选。\r\n- 岗位筛选抽屉改为紧凑布局，集中展示已启用的筛选条件数量并提供「完成」按钮收起；底部筛选按钮同步显示已启用条件数。\r\n- 「本轮自动首招呼」改为紧凑的单次开关，默认关闭，仅对本轮生效；收起或关闭巡检、筛选抽屉时重置为关闭。\r\n\r\n### Added\r\n- 岗位栏新增「更多」菜单，支持手动补录官网、智联或内推岗位并立即算分背调。\r\n- 「更多」菜单支持一键将当前巡检词保存为默认。\r\n\r\n### Fixed\r\n- 隐藏正常关闭清理任务时产生的常规日志（如 `[211 \"official-contact-...\" closed]`），仅过滤整行匹配的常规关闭记录，不影响其他日志。",
   "assets": [
     {
-      "name": "OfferRouter-AI-aarch64-apple-darwin.tar.gz",
-      "size": 6398785,
-      "url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter-AI-aarch64-apple-darwin.tar.gz",
-      "browser_download_url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter-AI-aarch64-apple-darwin.tar.gz",
-      "sha256": "d10994071ab06cf93aad254956c1b8de189eaeb97a945b62e5778ea8fe2bb7f2"
-    },
-    {
-      "name": "OfferRouter-AI-x86_64-apple-darwin.tar.gz",
-      "size": 6827721,
-      "url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter-AI-x86_64-apple-darwin.tar.gz",
-      "browser_download_url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter-AI-x86_64-apple-darwin.tar.gz",
-      "sha256": "d435dc62a665b5ffc2d2d3ce76be9dcc8900535d82f5ce4303964962cc725ea7"
-    },
-    {
       "name": "OfferRouter-AI-x86_64-pc-windows-msvc.tar.gz",
-      "size": 6534338,
-      "url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter-AI-x86_64-pc-windows-msvc.tar.gz",
-      "browser_download_url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter-AI-x86_64-pc-windows-msvc.tar.gz",
-      "sha256": "0dc248ba64106b84fba22924987b9b165b2b78905e7ed2939e843f10ea4bbe4c"
+      "size": 6533119,
+      "url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter-AI-x86_64-pc-windows-msvc.tar.gz",
+      "browser_download_url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter-AI-x86_64-pc-windows-msvc.tar.gz",
+      "sha256": "bf55b692fb219ddcd84778258ae31b5d03544a97a2fa68c30490aa0283c3455a"
     },
     {
       "name": "OfferRouter-AI-x86_64-unknown-linux-gnu.tar.gz",
-      "size": 7720139,
-      "url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter-AI-x86_64-unknown-linux-gnu.tar.gz",
-      "browser_download_url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter-AI-x86_64-unknown-linux-gnu.tar.gz",
-      "sha256": "64ca747b3ddea6479a3927be919e1ca62e53b8d4d36d9be324f3bc4c3aba3520"
+      "size": 7721609,
+      "url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter-AI-x86_64-unknown-linux-gnu.tar.gz",
+      "browser_download_url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter-AI-x86_64-unknown-linux-gnu.tar.gz",
+      "sha256": "5b7779b65aed4e4189c5b98964ceb44a5029086ae35e0a26a74024c4ce84e386"
     },
     {
       "name": "OfferRouter-linux-x64",
-      "size": 31194912,
-      "url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter-linux-x64",
-      "browser_download_url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter-linux-x64",
-      "sha256": "4a4488a874938b8c31f909f7457249a6f99794bb45cf6ac54f02691c6b7f2c97"
+      "size": 31201752,
+      "url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter-linux-x64",
+      "browser_download_url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter-linux-x64",
+      "sha256": "b8c5cc3eb04a597e3e2b033aee21a7fd22c2892ca05024e706218b9250ddd262"
     },
     {
       "name": "OfferRouter-portable-x64.exe",
-      "size": 28806144,
-      "url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter-portable-x64.exe",
-      "browser_download_url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter-portable-x64.exe",
-      "sha256": "bf02b9bd0370e10102c5508d032f29ee1a233135802ab724aa81a25bf8cdd35b"
+      "size": 28814848,
+      "url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter-portable-x64.exe",
+      "browser_download_url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter-portable-x64.exe",
+      "sha256": "c375fef4ff5957e348491f4d62770aa8ca51e9a3b80cc0478ec1cf973a431b9f"
     },
     {
-      "name": "OfferRouter_1.2.5_aarch64.dmg",
-      "size": 12957064,
-      "url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter_1.2.5_aarch64.dmg",
-      "browser_download_url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter_1.2.5_aarch64.dmg",
-      "sha256": "47dc713ed68d4c98257e92810160cb94dafd3095c643223fcb273e2ac446b362"
+      "name": "OfferRouter_1.2.6_aarch64.dmg",
+      "size": 12961484,
+      "url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter_1.2.6_aarch64.dmg",
+      "browser_download_url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter_1.2.6_aarch64.dmg",
+      "sha256": "1ae85591a3dd0ea5a69b1da4de2812983951659e6781a89f408891dc1999aae7"
     },
     {
-      "name": "OfferRouter_1.2.5_amd64.AppImage",
-      "size": 88472056,
-      "url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter_1.2.5_amd64.AppImage",
-      "browser_download_url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter_1.2.5_amd64.AppImage",
-      "sha256": "1a64c1bdcadbe6611c6f757e4a82518bedc7b3db26fa6f0e54fcf501ce988b93"
+      "name": "OfferRouter_1.2.6_amd64.AppImage",
+      "size": 88476152,
+      "url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter_1.2.6_amd64.AppImage",
+      "browser_download_url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter_1.2.6_amd64.AppImage",
+      "sha256": "c4b56a2f45fbfd62e53c08f3c321fbcc12a996a03cbd1365ee1b1f5db510eeb2"
     },
     {
-      "name": "OfferRouter_1.2.5_amd64.deb",
-      "size": 10918824,
-      "url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter_1.2.5_amd64.deb",
-      "browser_download_url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter_1.2.5_amd64.deb",
-      "sha256": "4c33899d18dc8ecf12fed2a03d7e371208649cc613629dfd61b097306b6d7867"
+      "name": "OfferRouter_1.2.6_amd64.deb",
+      "size": 10924070,
+      "url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter_1.2.6_amd64.deb",
+      "browser_download_url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter_1.2.6_amd64.deb",
+      "sha256": "49dcc2878d4451a39a28b08b80c3962327d9a92fd4499d31688964aee3090deb"
     },
     {
-      "name": "OfferRouter_1.2.5_x64-setup.exe",
-      "size": 6826810,
-      "url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter_1.2.5_x64-setup.exe",
-      "browser_download_url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter_1.2.5_x64-setup.exe",
-      "sha256": "3ed3e7c60fe91820b281ce3c2ac48da5361d8ec959ec7356e64906e47c4c4def"
+      "name": "OfferRouter_1.2.6_x64-setup.exe",
+      "size": 6831123,
+      "url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter_1.2.6_x64-setup.exe",
+      "browser_download_url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter_1.2.6_x64-setup.exe",
+      "sha256": "945acbc3019472688e8dee25fb771eb9be10c807e5040d7cd3e73227273ad38d"
     },
     {
-      "name": "OfferRouter_1.2.5_x64.dmg",
-      "size": 13419060,
-      "url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter_1.2.5_x64.dmg",
-      "browser_download_url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter_1.2.5_x64.dmg",
-      "sha256": "fbea6defea27452c235815a4c51bada6584803ff1610472c6e5b83420f273877"
+      "name": "OfferRouter_1.2.6_x64.dmg",
+      "size": 13422969,
+      "url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter_1.2.6_x64.dmg",
+      "browser_download_url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter_1.2.6_x64.dmg",
+      "sha256": "cdb46ccc27caf8de67d256c548c8b34a1ac838a99d6a5be045ebda2c297f336d"
     },
     {
-      "name": "OfferRouter_1.2.5_x64_en-US.msi",
-      "size": 10342400,
-      "url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter_1.2.5_x64_en-US.msi",
-      "browser_download_url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter_1.2.5_x64_en-US.msi",
-      "sha256": "3d157a8d9274a0c2ec17484685ca342b777a7539b94fb4e913313c46098bbe01"
+      "name": "OfferRouter_1.2.6_x64_en-US.msi",
+      "size": 10346496,
+      "url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter_1.2.6_x64_en-US.msi",
+      "browser_download_url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter_1.2.6_x64_en-US.msi",
+      "sha256": "468ce16f7abe8cc040662bd3658ff07f7e20c200d545b01fed43ae61ca46d7ad"
     }
   ]
 }

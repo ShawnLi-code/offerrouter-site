@@ -39,7 +39,7 @@
       <a class="brand-mark" href="#top" aria-label="OfferRouter home">
         <img src="assets/logo.png" alt="" width="28" height="28" />
         <span>OfferRouter</span>
-        <span class="brand-badge" id="nav-version-badge">v1.2.5</span>
+        <span class="brand-badge" id="nav-version-badge">v1.2.6</span>
       </a>
 
       <nav class="site-nav" aria-label="Primary navigation">
@@ -51,9 +51,9 @@
       </nav>
 
       <div class="header-actions">
-        <a class="lang-switch" href="./index.html" hreflang="zh-CN" lang="zh-CN" aria-label="切换到中文">
+        <a class="lang-switch" href="./index.html" hreflang="zh-CN" aria-label="Switch to Chinese">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" /><path d="M3.6 9h16.8M3.6 15h16.8" /><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18z" /></svg>
-          <span>中文</span>
+          <span>Chinese</span>
         </a>
 
         <a
@@ -116,7 +116,7 @@
             <a
               class="btn-primary"
               id="hero-os-download"
-              href="https://github.com/ShawnLi-code/OfferRouter/releases/tag/v1.2.5"
+              href="https://github.com/ShawnLi-code/OfferRouter/releases/tag/v1.2.6"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -268,8 +268,8 @@
                 <dd>Multiple roles at the same company reuse an already-verified report, so you never burn search quota or model tokens twice.</dd>
               </div>
               <div>
-                <dt>Choose your job filters</dt>
-                <dd>In Preferences, choose whether to show Has client and Ideal salary, and set your own minimum score. Hiding a shortcut clears its active filter.</dd>
+                <dt>Compact filters and optional shortcuts</dt>
+                <dd>The filter drawer now shows an inline filter count ("No filters active" / "N filters active") with a Done button, and the filter button tooltip mirrors the active count. In Preferences you can still choose whether to show Has client and Ideal salary and set your own minimum score; hiding a shortcut clears its active filter.</dd>
               </div>
             </dl>
           </div>
@@ -293,8 +293,20 @@
             </p>
             <dl class="plain-specs">
               <div>
+                <dt>Compact patrol config with quick scrape kept separate</dt>
+                <dd>Switch between Regular patrol and Quick scrape at the top of the patrol config drawer. Regular patrol keeps multi-keyword selection, moves city and max-per-keyword up front, and tucks HR activity, scraping account and new-job AI policy into collapsible Advanced options. Quick scrape pulls a single keyword from BOSS only, offers common-keyword shortcuts, and leaves regular patrol keywords and channels unchanged.</dd>
+              </div>
+              <div>
                 <dt>Optional auto-greet for the current run (off by default)</dt>
-                <dd>When you start a patrol or single-keyword search from the desktop app, you can tick “Auto-greet new jobs this run” and confirm it once per run. This requires Node.js, the OfferRouter AI CLI and the group/free route. It only handles new full-time BOSS jobs matching your cities, keywords and salary range that pass the run’s eligibility checks, including screening, match, salary range, risk, blocklist, duplicate and account verification. It sends text only — no resume attachment — with a 180-second interval; duplicate or previously contacted roles are skipped, and any risk prompt, quota limit, unclear state or unconfirmed result stops the run. You can skip or stop the run at any time. CLI/MCP and scheduled patrols never trigger it.</dd>
+                <dd>When you start a patrol or single-keyword quick scrape from the desktop app, you can tick “Auto-greet new jobs this run” and confirm it once per run. It is off by default every time and resets when you switch tabs, collapse the drawer or start the run, so consent is never remembered or carried over. This requires Node.js, the OfferRouter AI CLI and the group/free route. It only handles new full-time BOSS jobs matching your cities, keywords and salary range that pass the run’s eligibility checks, including screening, match, salary range, risk, blocklist, duplicate and account verification. It sends text only — no resume attachment — with a 180-second interval; duplicate or previously contacted roles are skipped, and any risk prompt, quota limit, unclear state or unconfirmed result stops the run. You can skip or stop the run at any time. CLI/MCP and scheduled patrols never trigger it.</dd>
+              </div>
+              <div>
+                <dt>Manual job backfill under More</dt>
+                <dd>The job toolbar now groups Manual job backfill under a More menu. Add an official-site, Zhaopin or referral job for instant scoring and due diligence, or use Save default in the same menu to store the current patrol keywords as your default.</dd>
+              </div>
+              <div>
+                <dt>Hide normal close logs</dt>
+                <dd>The live log hides only whole-line normal close entries such as <code>[211 "official-contact-…" closed]</code>. Failures, timeouts, malformed or near-match lines, verification notices and all other logs stay visible.</dd>
               </div>
               <div>
                 <dt>Stricter reply suggestions</dt>
@@ -470,7 +482,7 @@
         <div class="cli-split reveal-item">
           <div class="cli-copy">
             <h3>Connect AI assistants with CLI and MCP</h3>
-            <p>Download the separate OfferRouter-AI package from <a class="text-link" href="https://github.com/ShawnLi-code/OfferRouter/releases/tag/v1.2.5">GitHub Releases</a>. Run offerrouter list for 61 operations or offerrouter mcp to connect your client. Search five platforms and check results by source. Batch applications and chat batches return a preview by default; the caller must verify the scope and authorise execution. Account, resume, history de-duplication and platform risk checks stay in place, and the batch pauses on verification requests, platform limits, new replies or unclear results. <a class="text-link" href="https://github.com/ShawnLi-code/OfferRouter/blob/main/AI.md">Setup guide</a></p>
+            <p>Download the separate OfferRouter-AI package from <a class="text-link" href="https://github.com/ShawnLi-code/OfferRouter/releases/tag/v1.2.6">GitHub Releases</a>. Run offerrouter list for 61 operations or offerrouter mcp to connect your client. Search five platforms and check results by source. Batch applications and chat batches return a preview by default; the caller must verify the scope and authorise execution. Account, resume, history de-duplication and platform risk checks stay in place, and the batch pauses on verification requests, platform limits, new replies or unclear results. <a class="text-link" href="https://github.com/ShawnLi-code/OfferRouter/blob/main/AI.md">Setup guide</a></p>
             <div class="code-panel">
               <div class="code-head">
                 <span>AI CLI tools and parameters</span>
@@ -559,7 +571,7 @@ offerrouter describe search</code></pre>
           <span class="section-kicker reveal-item">Open-source releases</span>
           <h2 id="download-heading" class="reveal-item">Native builds for three platforms, ready out of the box</h2>
           <p class="section-lead reveal-item" id="download-version-lead">
-            Every release is built automatically from public source by GitHub Actions; the latest version is v1.2.5. Have an Ego browser ready on your machine before running (you can also try offline mode without it).
+            Every release is built automatically from public source by GitHub Actions; the latest version is v1.2.6. Have an Ego browser ready on your machine before running (you can also try offline mode without it).
           </p>
         </div>
 
@@ -572,14 +584,14 @@ offerrouter describe search</code></pre>
               </div>
               <p>A lightweight standard installer, an MSI and a single-file portable build, with the SQLite engine compiled in. Double-click and go, with in-app hot updates and a preview of the real changelog.</p>
               <ul class="dl-spec-list">
-                <li>Standard installer: <code data-spec-name="win-setup">OfferRouter_1.2.5_x64-setup.exe</code> <span data-spec-size="win-setup">(about 6.5 MB)</span></li>
+                <li>Standard installer: <code data-spec-name="win-setup">OfferRouter_1.2.6_x64-setup.exe</code> <span data-spec-size="win-setup">(about 6.5 MB)</span></li>
                 <li>Portable single file: <code data-spec-name="win-portable">OfferRouter-portable-x64.exe</code> <span data-spec-size="win-portable">(no install)</span></li>
-                <li>Enterprise package: <code data-spec-name="win-msi">OfferRouter_1.2.5_x64_en-US.msi</code> <span data-spec-size="win-msi">(about 9.9 MB)</span></li>
+                <li>Enterprise package: <code data-spec-name="win-msi">OfferRouter_1.2.6_x64_en-US.msi</code> <span data-spec-size="win-msi">(about 9.9 MB)</span></li>
               </ul>
             </div>
             <div class="dl-links">
-              <a class="btn-primary dl-primary" data-asset-key="win-setup" href="https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter_1.2.5_x64-setup.exe" target="_blank" rel="noopener noreferrer">Download installer (.exe)</a>
-              <a class="text-link" data-asset-key="win-portable" href="https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter-portable-x64.exe" target="_blank" rel="noopener noreferrer">Portable single file</a>
+              <a class="btn-primary dl-primary" data-asset-key="win-setup" href="https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter_1.2.6_x64-setup.exe" target="_blank" rel="noopener noreferrer">Download installer (.exe)</a>
+              <a class="text-link" data-asset-key="win-portable" href="https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter-portable-x64.exe" target="_blank" rel="noopener noreferrer">Portable single file</a>
             </div>
           </div>
 
@@ -593,8 +605,8 @@ offerrouter describe search</code></pre>
                 <p>Native builds for Apple Silicon (M1–M4) and Intel.</p>
               </div>
               <div class="dl-links">
-                <a class="btn-primary dl-primary" data-asset-key="mac-arm" href="https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter_1.2.5_aarch64.dmg" target="_blank" rel="noopener noreferrer">Apple Silicon (.dmg)</a>
-                <a class="text-link" data-asset-key="mac-intel" href="https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter_1.2.5_x64.dmg" target="_blank" rel="noopener noreferrer">Intel (.dmg)</a>
+                <a class="btn-primary dl-primary" data-asset-key="mac-arm" href="https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter_1.2.6_aarch64.dmg" target="_blank" rel="noopener noreferrer">Apple Silicon (.dmg)</a>
+                <a class="text-link" data-asset-key="mac-intel" href="https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter_1.2.6_x64.dmg" target="_blank" rel="noopener noreferrer">Intel (.dmg)</a>
               </div>
             </div>
 
@@ -607,8 +619,8 @@ offerrouter describe search</code></pre>
                 <p>A Debian/Ubuntu .deb, a distro-agnostic AppImage and a standalone command-line binary.</p>
               </div>
               <div class="dl-links">
-                <a class="btn-primary dl-primary" data-asset-key="linux-appimage" href="https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter_1.2.5_amd64.AppImage" target="_blank" rel="noopener noreferrer">Download AppImage</a>
-                <a class="text-link" data-asset-key="linux-deb" href="https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.5/OfferRouter_1.2.5_amd64.deb" target="_blank" rel="noopener noreferrer">Debian / Ubuntu (.deb)</a>
+                <a class="btn-primary dl-primary" data-asset-key="linux-appimage" href="https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter_1.2.6_amd64.AppImage" target="_blank" rel="noopener noreferrer">Download AppImage</a>
+                <a class="text-link" data-asset-key="linux-deb" href="https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter_1.2.6_amd64.deb" target="_blank" rel="noopener noreferrer">Debian / Ubuntu (.deb)</a>
               </div>
             </div>
           </div>
@@ -691,7 +703,7 @@ offerrouter describe search</code></pre>
           </details>
 
           <details>
-            <summary>Can I upgrade losslessly from 0.7.x or 1.0.x to the latest v1.2.5?</summary>
+            <summary>Can I upgrade losslessly from 0.7.x or 1.0.x to the latest v1.2.6?</summary>
             <div class="details-body">
               <p>Yes. The v1.x Pure Rust engine is fully backward compatible with existing <code>router.db</code> and <code>resume-assets/meta.json</code> files, and supports switching between the Obsidian Black / Warm Platinum / Graphite themes at any time. Before a major-version upgrade, it's worth backing up your local <code>data/</code> directory once; afterwards, all historical jobs, favourites, blocklist entries, resumes and application records are preserved automatically.</p>
             </div>
@@ -710,7 +722,7 @@ offerrouter describe search</code></pre>
           <a
             class="btn-primary"
             id="close-release-cta"
-            href="https://github.com/ShawnLi-code/OfferRouter/releases/tag/v1.2.5"
+            href="https://github.com/ShawnLi-code/OfferRouter/releases/tag/v1.2.6"
             target="_blank"
             rel="noopener noreferrer"
           >
