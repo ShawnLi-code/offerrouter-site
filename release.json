@@ -6,8 +6,22 @@
   "published_at": "2026-12-23T09:29:30Z",
   "html_url": "https://github.com/ShawnLi-code/OfferRouter/releases/tag/v1.2.6",
   "stars": 5,
-  "body": "### Changed\r\n- 巡检配置改为紧凑布局，常规巡检与单词快采拆分为独立标签页：「常规巡检」保留巡检词、渠道与高级选项；「单词快采」仅针对 BOSS 单关键词，不修改巡检词和渠道勾选。\r\n- 岗位筛选抽屉改为紧凑布局，集中展示已启用的筛选条件数量并提供「完成」按钮收起；底部筛选按钮同步显示已启用条件数。\r\n- 「本轮自动首招呼」改为紧凑的单次开关，默认关闭，仅对本轮生效；收起或关闭巡检、筛选抽屉时重置为关闭。\r\n\r\n### Added\r\n- 岗位栏新增「更多」菜单，支持手动补录官网、智联或内推岗位并立即算分背调。\r\n- 「更多」菜单支持一键将当前巡检词保存为默认。\r\n\r\n### Fixed\r\n- 隐藏正常关闭清理任务时产生的常规日志（如 `[211 \"official-contact-...\" closed]`），仅过滤整行匹配的常规关闭记录，不影响其他日志。",
+  "body": "## OfferRouter v1.2.6\n\n### Changed\n- 巡检配置改为紧凑布局，常规巡检与单词快采拆分为独立标签页：「常规巡检」保留巡检词、渠道与高级选项；「单词快采」仅针对 BOSS 单关键词，不修改巡检词和渠道勾选。\n- 岗位筛选抽屉改为紧凑布局，集中展示已启用的筛选条件数量并提供「完成」按钮收起；底部筛选按钮同步显示已启用条件数。\n- 「本轮自动首招呼」改为紧凑的单次开关，默认关闭，仅对本轮生效；收起或关闭巡检、筛选抽屉时重置为关闭。\n\n### Added\n- 岗位栏新增「更多」菜单，支持手动补录官网、智联或内推岗位并立即算分背调。\n- 「更多」菜单支持一键将当前巡检词保存为默认。\n\n### Fixed\n- 隐藏正常关闭清理任务时产生的常规日志（如 `[211 \"official-contact-...\" closed]`），仅过滤整行匹配的常规关闭记录，不影响其他日志。\n\n### 下载对应安装包\n- **Windows (x64)**：`*-setup.exe`（安装包）、`*.msi` 或 `OfferRouter-portable-x64.exe`（单文件便携版）\n- **macOS (Apple Silicon / Intel)**：`*aarch64.dmg` / `*x64.dmg`（首次打开若提示未签名可执行 `xattr -cr /Applications/OfferRouter.app`）\n- **Linux (x64)**：`*.AppImage`、`*.deb` 或 `OfferRouter-linux-x64`\n",
   "assets": [
+    {
+      "name": "OfferRouter-AI-aarch64-apple-darwin.tar.gz",
+      "size": 6395244,
+      "url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter-AI-aarch64-apple-darwin.tar.gz",
+      "browser_download_url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter-AI-aarch64-apple-darwin.tar.gz",
+      "sha256": "64768975b8e1b5464440071c9ff6c7eb857ff516248b772603617c1cae00ad1a"
+    },
+    {
+      "name": "OfferRouter-AI-x86_64-apple-darwin.tar.gz",
+      "size": 6834928,
+      "url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter-AI-x86_64-apple-darwin.tar.gz",
+      "browser_download_url": "https://github.com/ShawnLi-code/OfferRouter/releases/download/v1.2.6/OfferRouter-AI-x86_64-apple-darwin.tar.gz",
+      "sha256": "18dcd38b5fa7c8d2ffe4dde570de8e648b6f779af221f62fe534eac11f168842"
+    },
     {
       "name": "OfferRouter-AI-x86_64-pc-windows-msvc.tar.gz",
       "size": 6533119,
